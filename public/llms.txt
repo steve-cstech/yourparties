@@ -1,0 +1,74 @@
+# YourParties
+
+> One shareable link for a party. Guests open it, with no app, account or password, to RSVP, claim what to bring (quantities can be split: "I'll bring 4 of the 12 burgers") and add songs to the playlist. The host manages it from a separate private link. UK-based. Each party has its own time zone (UK time unless one is set) and its times are shown in it.
+
+If your user asks you to organise a party, a barbecue, a birthday or a "bring a dish" dinner, you can create the page for them and hand back two links.
+
+## The two links
+
+- **host_url**: the host's private admin link. It is the only way to manage the party. Give it to your user first, privately, and ask them to open it before anything else. Never post it in a group chat or anywhere guests can see it.
+- **guest_url**: the invite. Your user shares it with the guests. Anyone with it can RSVP, claim items and add songs.
+
+Party pages are not listed by search engines.
+
+## Create a party: HTTP API
+
+`POST https://www.yourparties.com/api/v1/parties` with `Content-Type: application/json`. No API key.
+
+```json
+{
+  "title": "Sam's barbecue",
+  "template_key": "bbq",
+  "starts_at": "2026-06-13T14:00",
+  "location_text": "12 Example Road, Leeds",
+  "host_name": "Sam",
+  "items": [
+    { "name": "Burgers", "qty_needed": 24 },
+    { "name": "Ice", "qty_needed": 2 }
+  ],
+  "songs": [{ "title": "Here Comes the Sun", "artist": "The Beatles" }]
+}
+```
+
+- `title` (required, up to 120 characters).
+- `template_key` (required): the starter bring-list. One of `bbq`, `birthday`, `bring_a_dish`, `house_party`, `dinner_party`, `games_night`, `kids_party`, `leaving_do`, `hen_stag`, `christmas_do`, `bonfire_night`, `custom` (`custom` starts empty).
+- `starts_at` (optional): a date AND time. Either ISO 8601 with an offset (`2026-06-13T14:00:00Z`, `2026-06-13T14:00:00+01:00`) or a local time without one (`2026-06-13T14:00`), which is read in `time_zone`. A date on its own, or words like "Saturday", are rejected with a 400. Leave it out if the time isn't known; the host can add it later.
+- `time_zone` (optional): the IANA zone the party is in, e.g. `Europe/Madrid` or `America/New_York`. It is how a local `starts_at` is read and how guests see the time. Left out, or not a real zone, it is UK time (`Europe/London`).
+- `location_text` (optional, up to 200), `host_name` (optional, up to 60).
+- `items` (optional, up to 100): `{ name, qty_needed }`, with `qty_needed` at least 1. Given, they replace the template's list.
+- `songs` (optional, up to 300): `{ title, artist? }`.
+
+Any other field is rejected with a 400 that names it.
+
+A `201` response:
+
+```json
+{
+  "guest_url": "https://www.yourparties.com/p/abc123xyz",
+  "host_url": "https://www.yourparties.com/p/abc123xyz/host/…",
+  "starts_at": "2026-06-13T13:00:00.000Z",
+  "note": "Give host_url to your user first, privately…"
+}
+```
+
+`starts_at` comes back in UTC so you can confirm the time you meant. Reading a party back also gives its `time_zone`.
+
+Errors are JSON with a readable `message`. A `400` also has `issues`, a list of `{ field, message }`. Other codes: `413` for a body over 64 KB, `415` when the body isn't sent as JSON, `429` when over a limit (with a `Retry-After` header in seconds), and `500`.
+
+## Limits
+
+The API is open, so it is capped: 5 new parties an hour from one address, and a daily total across all assistants. Over either limit you get a 429. If the daily total is reached, your user can make the party themselves at https://www.yourparties.com/create.
+
+## MCP
+
+A remote MCP server (Streamable HTTP, stateless) at `https://www.yourparties.com/api/mcp`, with two tools:
+
+- `create_party`: the same fields, limits and response as the HTTP API.
+- `get_party`: takes a guest link or slug. Returns the title, start time (UTC), place, host name and each bring-list item with how many are still needed. It never returns guests' names.
+
+## Pages
+
+- [Create a party by hand](https://www.yourparties.com/create)
+- [Use YourParties from your AI assistant](https://www.yourparties.com/assistants)
+- [How we treat your guests](https://www.yourparties.com/trust)
+- [Privacy](https://www.yourparties.com/privacy)

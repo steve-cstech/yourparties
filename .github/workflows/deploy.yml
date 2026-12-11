@@ -1,0 +1,150 @@
+# Production release on every push to main: tested? → (tests) → migrate → deploy.
+#
+# The tests normally don't run again here (they were ~40% of the month's Actions
+# minutes): the "main: PR with green checks" ruleset requires a PR to be up to date
+# with main before it merges (strict status checks), so main receives the exact tree
+# ci.yml and security.yml already passed on the PR. The `tested` job proves that
+# instead of trusting it: main's tree must equal the head tree of the merged PR, and
+# that head must have all four required checks green. Anything else (an admin merging
+# early, the strict setting switched off, a manual run) runs ci.yml here first, as
+# before. The security scans don't re-run in that case.
+#
+# Vercel's own Git deploy of main is switched off (vercel.json:
+# git.deploymentEnabled.main = false), so the database schema always moves BEFORE
+# the code that needs it. A failed migration leaves the old code live against the
+# old schema.
+#
+# Migrations must be additive / backward-compatible: the old code keeps serving
+# against the new schema for the minute or two Vercel takes to build.
+#
+# Secrets live in the "production" GitHub environment: SUPABASE_ACCESS_TOKEN,
+# SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD, VERCEL_DEPLOY_HOOK_URL.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+# Never cancel a migration mid-flight. GitHub keeps at most one PENDING run per group,
+# so an older pending run is superseded by a newer one — fine, the newest commit
+# includes everything.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+env:
+  # The Supabase CLI, pinned with its dependencies by .github/supabase-cli/package-lock.json.
+  SUPABASE: .github/supabase-cli/node_modules/.bin/supabase
+jobs:
+  tested:
+    name: Already tested on its PR?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    outputs:
+      tested: ${{ steps.check.outputs.tested }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Any failure here (an API error included) leaves tested=false, so the tests run.
+      - name: Match main's tree to a merged PR with green required checks
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          echo "tested=false" >> "$GITHUB_OUTPUT"
+          tree=$(git rev-parse "$GITHUB_SHA^{tree}")
+          heads=$(gh api "repos/$REPO/commits/$GITHUB_SHA/pulls" \
+            --jq '.[] | select(.merged_at != null and .base.ref == "main") | .head.sha') || exit 0
+          for head in $heads; do
+            [ "$(gh api "repos/$REPO/commits/$head" --jq .commit.tree.sha)" = "$tree" ] || continue
+            passed=$(gh api "repos/$REPO/commits/$head/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.conclusion == "success") | .name]') || continue
+            ok=true
+            # The four required checks: keep in step with the ruleset and the job names.
+            for name in "Typecheck + unit tests" "Integration tests + build" \
+                        "Secrets (gitleaks)" "Code scan (Semgrep community)"; do
+              jq -e --arg n "$name" 'index($n) != null' <<<"$passed" >/dev/null || ok=false
+            done
+            if $ok; then
+              echo "::notice::main's code is exactly PR head $head, which passed every required check; not re-testing"
+              echo "tested=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::notice::No merged PR with this exact code and green checks; running the tests here"
+
+  ci:
+    needs: tested
+    if: needs.tested.outputs.tested != 'true'
+    uses: ./.github/workflows/ci.yml
+
+  migrate:
+    name: Migrate production database
+    needs: [tested, ci]
+    # workflow_dispatch can be run from any branch: never push an unmerged branch's
+    # migrations to production (the deploy job would then stand down, leaving them).
+    # !cancelled() (not always(), so a cancel still stops it) so a skipped ci (already tested) doesn't skip this; a failed one stops it.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.tested.result == 'success' &&
+      (needs.ci.result == 'success' || needs.ci.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # From the lockfile (integrity-checked); no install scripts run.
+      - name: Install the Supabase CLI
+        run: npm ci --prefix .github/supabase-cli --ignore-scripts --no-audit --no-fund
+      # link resolves the session pooler (IPv4), so no IPv6 route to db.<ref> is needed.
+      - name: Link project
+        run: $SUPABASE link --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Pending migrations
+        run: $SUPABASE db push --dry-run
+      - name: Apply migrations
+        run: $SUPABASE --yes db push
+
+  deploy:
+    name: Deploy to Vercel
+    needs: migrate
+    # !cancelled(): a skipped ci (already tested on its PR) upstream of migrate would
+    # otherwise skip this job too, even though migrate succeeded (it did, 2026-11-26).
+    if: "!cancelled() && needs.migrate.result == 'success'"
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The Deploy Hook builds the branch HEAD, not this run's commit. If main has
+      # moved on, that newer commit's migrations may not have run yet — its own run
+      # will migrate and deploy, so this one stands down.
+      - name: Check main hasn't moved on
+        id: head
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::main is now $head; skipping — that run will migrate and deploy"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      # The hook URL is a credential: never echo it.
+      - name: Trigger Vercel Deploy Hook
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          set -o pipefail
+          job=$(curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL" | jq -r '.job.id')
+          echo "::notice::Vercel deployment job $job queued for $GITHUB_SHA"

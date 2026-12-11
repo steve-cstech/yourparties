@@ -1,0 +1,31 @@
+node_modules
+/.next
+/out
+# Every env file (a production one made for the cover backfill, say), not only
+# .env*.local. The example is the one that's meant to be committed.
+.env*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+/supabase/.temp
+/supabase/.branches
+/.playwright-mcp
+/docs/*
+!/docs/plans/
+!/docs/store/
+!/docs/guide.html
+!/docs/guide.md
+
+# Written by `next dev` (Next 16) for coding agents; CLAUDE.md is this repo's guide.
+/AGENTS.md
+
+# Per-session git worktrees (see CLAUDE.md "Working copies and shipping").
+/.claude/worktrees/
+
+# Throwaway bundle folders from scripts/publish-app-update.mjs --rehearse. Listed here,
+# not in mobile/.gitignore: that file is part of the app's native fingerprint.
+/mobile/dist-*/
+
+# Firebase client config for Android push builds (kept out of the public copy)
+mobile/google-services.json

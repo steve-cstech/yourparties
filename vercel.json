@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "sh scripts/vercel-ignore-build.sh",
+  "git": { "deploymentEnabled": { "main": false } },
+  "crons": [
+    { "path": "/api/cron/emails?kind=reminder", "schedule": "0 17 * * *" },
+    { "path": "/api/cron/emails?kind=recap", "schedule": "0 12 * * *" },
+    { "path": "/api/cron/emails?kind=host_again", "schedule": "0 14 * * *" },
+    { "path": "/api/cron/demo", "schedule": "0 4 * * *" }
+  ]
+}

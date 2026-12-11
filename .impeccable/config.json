@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/guide.html"
+        ],
+        "createdAt": "2026-11-23T09:32:12.904Z",
+        "reason": "Claude triage: .table-wrap is a scroll wrapper; its td/th cells carry .6rem/.85rem padding, so text is inset"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "docs/guide.html"
+        ],
+        "createdAt": "2026-11-23T09:32:12.962Z",
+        "reason": "Claude triage: h1 is roman Instrument Serif with an italic accent word, matching the landing page's headings (commit 6dc53bd)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "files": [
+          "docs/guide.html"
+        ],
+        "createdAt": "2026-11-23T09:32:13.039Z",
+        "reason": "Claude triage: the project's own body face (commit 6dc53bd); the guide matches the product"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "files": [
+          "docs/guide.html"
+        ],
+        "createdAt": "2026-11-23T09:32:13.155Z",
+        "reason": "Claude triage: the project's own accent face (commit 6dc53bd); the guide matches the product"
+      }
+    ]
+  }
+}

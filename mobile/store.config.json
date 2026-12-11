@@ -1,0 +1,58 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 CLICKSTART.TECH LIMITED",
+    "categories": [
+      "LIFESTYLE"
+    ],
+    "advisory": {
+      "alcoholTobaccoOrDrugUseOrReferences": "INFREQUENT_OR_MILD",
+      "contests": "NONE",
+      "gambling": false,
+      "gamblingSimulated": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "unrestrictedWebAccess": false,
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+      "kidsAgeBand": null,
+      "ageRatingOverride": "NONE",
+      "koreaAgeRatingOverride": "NONE"
+    },
+    "info": {
+      "en-US": {
+        "title": "YourParties",
+        "subtitle": "Party plans your guests join",
+        "description": "YourParties is the party page your guests actually use.\n\nMake a party in a minute: pick an occasion (BBQ, birthday, games night, bonfire night and more), add the date and place, and share one link. Guests open it in any browser, with no app, no account and no password, to say if they're coming, claim what they'll bring, and add songs to the playlist.\n\nIn the app you can:\n• See who's coming, who's a maybe, and what's still needed at a glance\n• Build the bring list with quantities guests can share (\"I'll bring 2 of the 6\"), and see who's bringing what\n• Post updates to your guests, and email the ones who left an address\n• Get a notification when a guest replies (sign in to turn this on)\n• Share the link or a QR code, and host the same party again once it's over\n\nYou stay in charge: remove a guest who shouldn't be there, or report a guest or photo that breaks the rules.\n\nNo account needed to host. Sign in with Apple, Google or an email link only if you want your parties kept safe across phones.",
+        "keywords": [
+          "invite",
+          "rsvp",
+          "potluck",
+          "bring list",
+          "birthday",
+          "bbq",
+          "playlist",
+          "host",
+          "event",
+          "planner",
+          "dinner",
+          "bonfire"
+        ],
+        "promoText": "Make a party page in a minute. Guests open one link, no app or sign-up, to RSVP, claim what they'll bring and add songs. You see it all here.",
+        "marketingUrl": "https://www.yourparties.com",
+        "supportUrl": "https://www.yourparties.com/support",
+        "privacyPolicyUrl": "https://www.yourparties.com/privacy"
+      }
+    },
+    "review": {
+      "demoRequired": false,
+      "notes": "No account is needed. On the first screen, tap \"Create a party\", pick an occasion, give it a title (the date and place are optional) and tap \"Create party\". The next screen shows the party's guest link, with buttons to share it, show its QR code (\"Show QR\") and copy the private host link. Tap \"Open the dashboard\" to manage the party.\n\nGuests never use the app: they open the guest link in any browser. To see what a host sees, copy the guest link, open it in Safari on the same device, RSVP and claim an item, then come back to the app and pull down to refresh.\n\nSign-in is optional and only keeps parties across phones. Tap \"Sign in\" at the bottom of the first screen. \"Continue with Apple\" is quickest. Or, under \"Or get a link by email\", enter any inbox and tap \"Email me a link\"; open the link on this device, where it returns to the app.\n\nNotifications go only to the signed-in owner of a party. Sign in first, then create a party (so it is saved to your account), turn on Notifications in Account, then RSVP on that party's guest link in Safari. A notification arrives within a few seconds.\n\nUser-generated content (guideline 1.2): guests add names, songs and photos on the web. In the app's Guests tab, the host can remove a guest (tap \"···\" next to their name, then \"Remove from party…\"); a removed guest can't add anything more to that party. The same menu has \"Report…\", and each guest photo has \"Report photo…\", which send a report to us. Reports alert us by email, and we can take a party down. Guest names go through a word filter. Support: support@yourparties.com (also Account → Email support).\n\nAccount deletion: Account → Delete account…, then type DELETE and tap \"Delete my account\". It deletes the account and every party it owns. For safety it asks you to have signed in within the last 10 minutes; if not, sign out and in again first. A party made without an account is deleted from its dashboard: Settings → Delete this party."
+    },
+    "version": "1.0.0"
+  }
+}

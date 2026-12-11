@@ -1,0 +1,112 @@
+# The Expo app's checks. Deliberately separate from ci.yml and NOT a required check:
+# deploy.yml can reuse ci.yml, so a failing mobile job there would block web deploys.
+# The shared-module "no runtime imports" test lives in the web suite, so that one is
+# required. Uses only GitHub-owned actions, pinned to commit SHAs.
+name: mobile
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'mobile/**'
+      # The modules the app bundles from src/lib (and what they import types from).
+      - 'src/lib/limits.ts'
+      - 'src/lib/item-icons.ts'
+      - 'src/lib/templates.ts'
+      - 'src/lib/motion.ts'
+      - 'src/lib/undo-queue.ts'
+      - 'src/lib/dietary.ts'
+      - 'src/lib/enough.ts'
+      - 'src/lib/date-vote-text.ts'
+      - 'src/lib/time-zones.ts'
+      - 'src/lib/date-vote.ts'
+      - 'src/lib/types.ts'
+      - 'src/lib/app-api-types.ts'
+      # Not bundled: share.test.ts checks the app's copies of the pass-on wording
+      # against these, so a web-only change to it runs that test.
+      - 'src/lib/pass-on-text.ts'
+      - 'src/lib/host-name.ts'
+      # The command that publishes app updates, rehearsed below (it lives outside mobile/).
+      - 'scripts/publish-app-update*'
+      - 'scripts/app-fingerprint.json'
+      - '.github/workflows/mobile.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: mobile
+jobs:
+  checks:
+    name: Mobile typecheck + tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx jest --ci
+      # An over-the-air update only reaches builds with the same native fingerprint, and
+      # the fingerprint reads more than native code: the scripts in mobile/package.json
+      # and mobile/.gitignore are in it too. A change here that moves it would silently
+      # stop updates reaching the installed apps (scripts/app-fingerprint.json).
+      - name: The native fingerprint is still the store builds'
+        run: node ../scripts/publish-app-update.mjs --check-fingerprint
+
+  bundle:
+    name: Mobile bundle secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx expo export --output-dir dist
+      # check:secret-leak's twin. Everything in the bundle ships to every device, and
+      # EXPO_PUBLIC_* values are inlined, so no Supabase key of either kind belongs here:
+      # the app talks only to the web API. The bundles are Hermes bytecode, but string
+      # literals survive as plain text, so grep finds them (no -I: that skips binaries).
+      - name: Scan the bundle for Supabase keys
+        run: |
+          if grep -rEl 'sb_secret_|SUPABASE_SECRET|sb_publishable_' dist; then
+            echo "::error::A Supabase key or key name is in the app bundle (files above)"
+            exit 1
+          fi
+          echo "No Supabase keys in the bundle"
+      # EXPO_PUBLIC_SITE_URL (where the app sends the session and every held host link)
+      # is inlined into the bundle, and an over-the-air update is bundled on whichever
+      # Mac publishes it. With nothing set, the bundle must talk to the live site.
+      - name: The default bundle talks to the live site
+        run: node ../scripts/publish-app-update.mjs --verify-bundle dist
+      # The publish command's guard, rehearsed for real: a test address is planted in the
+      # shell AND in a .env.local. The script must report both (--expect-leftovers 2),
+      # build the bundle with the live address pinned, and find neither planted address
+      # in it. It is everything `npm run app:update` (from the repo root) does except the checks that
+      # the checkout is main and has the store builds' fingerprint, and the publish itself
+      # (scripts/publish-app-update.mjs).
+      - name: A leftover test address cannot reach a published update
+        run: |
+          printf 'EXPO_PUBLIC_SITE_URL=http://192.168.77.77:3999\n' > .env.local
+          EXPO_PUBLIC_SITE_URL=http://192.168.88.88:3998 node ../scripts/publish-app-update.mjs --rehearse dist-rehearsal --expect-leftovers 2
+      # And the check itself must be able to fail on a real bundle: built the old way,
+      # with the planted .env.local still there and nothing pinned, it has to be refused.
+      # If Expo ever stops folding the default address away, this is what says so.
+      - name: A bundle built with a leftover test address is refused
+        run: |
+          npx expo export --output-dir dist-unpinned --platform ios --platform android
+          if node ../scripts/publish-app-update.mjs --verify-bundle dist-unpinned; then
+            echo "::error::A bundle built with a test address passed the check"
+            exit 1
+          fi
+          echo "Refused, as it should be"

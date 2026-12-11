@@ -1,0 +1,43 @@
+{
+  "name": "yourparties",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "app:update": "node scripts/publish-app-update.mjs",
+    "check:secret-leak": "if grep -rlE 'sb_secret_|SUPABASE_SECRET_KEY' .next/static 2>/dev/null; then echo 'FAIL: secret key found in client bundle' && exit 1; else echo 'OK: no secret key in client bundle'; fi"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@sentry/nextjs": "^11.20.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "@types/qrcode": "^1.5.6",
+    "@upstash/redis": "^1.41.1",
+    "@vercel/analytics": "2.0.1",
+    "@vercel/speed-insights": "2.1.1",
+    "jose": "^6.2.18",
+    "mcp-handler": "^2.4.0",
+    "next": "^16.4.6",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

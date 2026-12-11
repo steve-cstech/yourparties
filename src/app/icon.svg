@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="YourParties">
+  <!-- Full-bleed square, no rounded corners: launchers and iOS apply their own mask,
+       so this stays safe as a maskable icon. The mark sits well inside the middle 80%. -->
+  <rect width="512" height="512" fill="#f2ede7" />
+
+  <!-- The logo mark from src/components/Logo.tsx (viewBox 0 0 58 44), centred.
+       The stroke is the gap between circles, so it matches the background. -->
+  <g transform="translate(70.4 115.2) scale(6.4)" stroke="#f2ede7" stroke-width="3">
+    <circle cx="16" cy="26" r="14" fill="#b42a24" />
+    <circle cx="42" cy="26" r="14" fill="#3f6a44" />
+    <circle cx="29" cy="16" r="14" fill="#e2a24a" />
+  </g>
+</svg>

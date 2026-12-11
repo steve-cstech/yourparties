@@ -1,0 +1,13 @@
+{
+  "_": "The native fingerprint (runtime version) of the store builds an over-the-air update must reach, and the two harmless-looking files it is computed from. See mobile/CLAUDE.md, 'Over-the-air updates'. Change these only together with a new store build.",
+  "ios": "e24b4f7fa351c00eec415b9c605a73061814c63a",
+  "android": "dc5d410cb8cab005e9a1ee1f39fcf8e6ea993eba",
+  "mobilePackageJsonScripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "mobileGitignoreSha256": "b6774af8ef3d2d12aa45fee594c876daa34498b806d1f295c02c8759002e35dc"
+}

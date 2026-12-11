@@ -1,0 +1,2679 @@
+/* =========================================================================
+   YourParties — Espresso & Oatmeal design system
+   Warm oatmeal page, white surfaces with hairline borders, deep espresso ink and
+   primary actions, one heavy grotesk. Lists lead with line icons; status uses
+   soft tinted circles. Colour comes from party photos, not chrome.
+   An amber accent adds bright touches; tomato marks the logo, errors and destructive actions.
+   Vanilla CSS, semantic classes.
+   ========================================================================= */
+
+:root {
+  /* Light only for now (dark mode is its own piece of work): stops browsers
+     half-darkening form controls and scrollbars in a dark OS theme. */
+  color-scheme: light;
+
+  /* surfaces */
+  --bg: #f2ede7;
+  --paper: #f7f3ee;
+  --card: #ffffff;
+  --card-tint: var(--paper);
+
+  /* accent — eyebrows, icon tiles, progress fills, "mine" rows and avatar shades */
+  --accent-ink: #9c5906;
+  --accent-mid: #f5a524;
+  --accent-on: #24140d;
+  --accent-tint: #fde8bf;
+  --accent-band: #fff6e6;
+
+  /* ink — espresso. Muted tones are darkened from the concept to hold 4.5:1 on --bg
+     (--muted-2 is the placeholder colour; it holds 4.5:1 on white inputs and --bg). */
+  --ink: #24140d;
+  --muted: #6b5d53;
+  --muted-2: #75685d;
+  --micro: #6b5d53;
+
+  /* lines */
+  --line: #ddd5c9;
+  --line-soft: #e9e2d7;
+  /* control boundaries (buttons, inputs, chips, tiles, steppers, the off switch):
+     3:1 on white, --paper and --bg so a control's edge is visible (WCAG 1.4.11).
+     Dividers and cards keep the softer --line / --line-soft. */
+  --line-ui: #8f8278;
+
+  /* primary action — espresso (the same as ink: actions read as confident, not colourful) */
+  --accent: #24140d;
+  --accent-soft: #f1ebe2;
+  --accent-border: #d6cbbd;
+
+  /* tomato — the logo, errors and destructive actions (plus My parties' month labels) */
+  --pop: #b42a24;
+  --pop-soft: #fbe9e6;
+
+  /* amber (secondary / in-progress) */
+  --amber: #e2a24a;
+  --amber-deep: #7f5d1d;
+  --amber-soft: #f8ecd8;
+
+  /* go (success) — muted sage */
+  --go: #3f6a44;
+  --go-soft: #e6eee3;
+
+  /* warn card */
+  --warn-bg: #fbf3e4;
+  --warn-line: #ecd6a8;
+  --warn-ink: #7f5d1d;
+
+  /* shadows — warm, restrained */
+  --shadow-accent: 0 1px 2px rgba(36, 20, 13, 0.18), 0 8px 18px -10px rgba(36, 20, 13, 0.45);
+  --shadow-card: 0 1px 2px rgba(36, 20, 13, 0.03);
+  --shadow-raised: 0 2px 4px rgba(36, 20, 13, 0.04), 0 10px 24px -14px rgba(36, 20, 13, 0.18);
+  --shadow-pop: 0 4px 10px rgba(36, 20, 13, 0.05), 0 24px 48px -18px rgba(36, 20, 13, 0.25);
+
+  /* radii */
+  --r-card: 14px;
+  --r-input: 9px;
+  --r-ctl: 10px; /* compact secondary controls: RSVP options, "I'll bring this" */
+  --r-btn: 999px;
+  --r-btn-lg: 999px;
+  --r-pill: 999px;
+
+  /* soft status tints (stat circles, avatars) */
+  --tint-go: #e3ecdf;
+  --tint-sand: #efe8de;
+
+  --font-display: var(--font-body);
+  --font-body: var(--font-instrument-sans, ui-sans-serif), system-ui, -apple-system, sans-serif;
+  --font-accent: var(--font-instrument-serif, ui-serif), Georgia, serif;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* entrances, thumb slides */
+  --ease-swift: cubic-bezier(0.4, 0, 0.2, 1);  /* hovers, color shifts */
+  --dur-fast: 150ms;
+  --dur-med: 250ms;
+  --dur-slow: 450ms;
+  /* press: the instant feedback on touch-down (see PRESS STATES at the end) */
+  --press: #e9e1d6;
+  --press-scale: 0.97;
+
+  /* focus */
+  --focus-ring: 0 0 0 3px var(--accent-soft), 0 0 0 4.5px var(--accent);
+}
+
+* { box-sizing: border-box; }
+html, body { padding: 0; margin: 0; }
+/* Every control draws its own press state (PRESS STATES, end of file), so the
+   browser's grey tap rectangle would only double up on rounded controls. */
+html { -webkit-tap-highlight-color: transparent; }
+
+/* No paragraph ends on one stranded word. */
+p { text-wrap: pretty; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Short pages (sign-in, offline, confirmations) keep the footer at the bottom
+     of the screen instead of floating mid-way with empty space under it. */
+  min-height: 100vh;
+  min-height: 100svh; /* svh, not dvh: the footer stays put as the URL bar shows and hides */
+  display: flex;
+  flex-direction: column;
+}
+/* width: 100% because a flex item with auto side margins would otherwise
+   shrink to its content instead of filling up to its max-width. */
+body > main { flex: 1 0 auto; width: 100%; }
+
+/* Film grain: kills the flat-vector feel. Fixed overlay, never intercepts input. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media print { body::after { display: none; } }
+
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; margin: 0; }
+h1 { font-weight: 800; letter-spacing: -0.025em; }
+h2, h3 { font-weight: 700; letter-spacing: -0.015em; }
+/* A heading's accent words: the light italic serif beside the bold sans. */
+.accent { font-family: var(--font-accent); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+/* The dot between two facts ("6 going · Sam"): the face's word space alone leaves it
+   looking closed up, so it carries its own air. No spaces around it in the markup. */
+.sep { margin-inline: 0.42em; }
+.num__fig, .needbar__count, .badge { font-variant-numeric: tabular-nums; }
+
+a { color: var(--ink); text-decoration: none; }
+@media (hover: hover) { a:hover { text-decoration: underline; } }
+
+/* ---------- motion: entrances (guarded — reduced-motion users get a static page) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fade-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  .rise { animation: fade-rise var(--dur-slow) var(--ease-out) both; }
+  .rise-1 { animation-delay: 40ms; }
+  .rise-2 { animation-delay: 80ms; }
+  .rise-3 { animation-delay: 130ms; }
+  .rise-4 { animation-delay: 180ms; }
+  .rise-5 { animation-delay: 260ms; }
+  .rise-6 { animation-delay: 340ms; }
+
+  .error, .ok { animation: fade-rise var(--dur-med) var(--ease-out) both; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+}
+
+.spinner {
+  width: 14px; height: 14px; flex: none; border-radius: 999px;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: spin 700ms linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; opacity: 0.6; } }
+
+/* ---------- layout shells ----------
+   The viewport is viewport-fit=cover (layout.tsx), so a landscape iPhone draws
+   under the notch and the home indicator's corners: every shell and fixed bar
+   keeps its side padding at least as wide as the safe area on that side. */
+.shell {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+.shell--wide {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 24px 56px;
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+}
+@media (max-width: 640px) {
+  .shell--wide {
+    padding: 16px 16px 48px;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+}
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  padding: 18px;
+  margin: 14px 0;
+  transition: box-shadow var(--dur-med) var(--ease-swift), transform var(--dur-med) var(--ease-swift);
+}
+.card__title { font-size: 1.08rem; font-weight: 700; margin: 0 0 12px; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--line-ui);
+  background: #fff;
+  color: var(--ink);
+  border-radius: var(--r-btn);
+  padding: 11px 20px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-swift), background var(--dur-fast) var(--ease-swift),
+    box-shadow var(--dur-fast) var(--ease-swift), border-color var(--dur-fast) var(--ease-swift),
+    filter var(--dur-fast) var(--ease-swift);
+  text-decoration: none;
+}
+@media (hover: hover) { .btn:hover { text-decoration: none; } }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* A busy button that keeps focus is aria-disabled, not disabled (see CLAUDE.md
+   Gotchas): it looks the same. "Change" on a claim still saving is the
+   exception — it is only inert for a moment and mustn't flash dim. */
+.btn[aria-disabled='true']:not(.btn-change) { opacity: 0.5; cursor: not-allowed; }
+.btn-change[aria-disabled='true'] { cursor: progress; }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-accent);
+}
+/* Hover skips a disabled or busy (aria-disabled) button. The guard sits in :where()
+   so it adds no specificity: the press rules at the end must still beat the hover. */
+@media (hover: hover) { .btn-primary:where(:not(:disabled):not([aria-disabled='true'])):hover { filter: brightness(1.25); } }
+
+.btn-ghost { background: #fff; color: var(--ink); border-color: var(--ink); }
+@media (hover: hover) { .btn-ghost:where(:not(:disabled):not([aria-disabled='true'])):hover { background: var(--paper); } }
+
+/* Hover lift is motion — guarded so reduced-motion users get colour shifts only. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-primary:where(:not(:disabled):not([aria-disabled='true'])):hover, .btn-ghost:where(:not(:disabled):not([aria-disabled='true'])):hover { transform: translateY(-1px); }
+}
+
+.btn-block { width: 100%; }
+.btn-sm { padding: 7px 14px; font-size: 0.9rem; min-height: 36px; }
+.btn-lg { padding: 15px 24px; font-size: 1.05rem; border-radius: var(--r-btn-lg); }
+
+.link-btn {
+  background: none; border: none; color: var(--ink); cursor: pointer;
+  font: inherit; font-size: 0.85rem; padding: 2px 4px; text-decoration: underline;
+}
+.link-btn:disabled, .link-btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+/* A copy button's status region (CopyStatus) once the copy failed: the fallback text
+   shows under the button, and a long link wraps instead of widening the page. */
+.copy-status--failed { display: block; overflow-wrap: anywhere; }
+.host-mobile-head .copy-status--failed { grid-column: 1 / -1; margin: 0; }
+
+/* ---------- pills / badges / tags ---------- */
+.badge {
+  font-size: 0.78rem; font-weight: 700; color: var(--muted);
+  background: var(--paper); border: 1px solid var(--line-soft);
+  padding: 3px 10px; border-radius: var(--r-pill); white-space: nowrap;
+}
+.badge--done { color: var(--go); background: var(--go-soft); border-color: #cfdcca; }
+
+.tag {
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+  color: var(--ink); background: var(--accent-soft); border-radius: var(--r-pill);
+  padding: 1px 8px; margin-left: 6px;
+}
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.82rem; font-weight: 600; color: var(--muted);
+  background: #fff; border: 1px solid var(--line);
+  padding: 5px 12px; border-radius: var(--r-pill);
+}
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+/* ---------- inputs ---------- */
+.input {
+  width: 100%;
+  font: inherit;
+  padding: 12px 13px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-input);
+  background: #fff;
+  color: var(--ink);
+}
+.input::placeholder { color: var(--muted-2); }
+.input { transition: border-color var(--dur-fast) var(--ease-swift), box-shadow var(--dur-fast) var(--ease-swift); }
+:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--focus-ring); border-radius: 6px; }
+/* The transparent outline is invisible normally; Windows High Contrast (forced colors)
+   drops box-shadow but paints the outline, so keyboard focus stays visible there. */
+.btn:focus-visible { border-radius: var(--r-btn); }
+.input:focus-visible { border-radius: var(--r-input); }
+.input:focus-visible { border-color: var(--ink); }
+.input--qty { width: 88px; }
+
+.label { display: block; font-weight: 600; font-size: 0.88rem; margin: 12px 0 4px; }
+/* checkbox + its sentence, left-aligned */
+.label--check { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-weight: 500; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--ink); }
+.label--check input { width: 18px; height: 18px; margin: 0; flex: none; }
+.microlabel {
+  display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--micro); margin-bottom: 4px;
+}
+.form .label { margin-top: 14px; }
+.form .input { margin-top: 4px; }
+
+.optional { font-weight: 500; color: var(--muted); font-size: 0.86rem; }
+.hint { font-size: 0.82rem; color: var(--muted); margin: 6px 0 0; }
+/* "Tell us how it went" at the foot of the host overview and the recap. */
+.feedback-line { text-align: center; margin: 24px 0 8px; }
+.feedback-line a { text-decoration: underline; }
+.error { color: var(--pop); font-size: 0.86rem; margin: 6px 0 0; font-weight: 600; }
+.ok { color: var(--go); font-size: 0.86rem; margin: 6px 0 0; font-weight: 600; }
+.muted { color: var(--muted); }
+
+/* ---------- page header (back link + title) ---------- */
+.page-head { margin: 6px 0 8px; }
+.page-head h1 { font-size: 1.7rem; margin: 10px 0 4px; }
+.back { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+@media (hover: hover) { .back:hover { color: var(--ink); } }
+
+/* =========================================================================
+   LANDING
+   The page is full-bleed (the hero photo band runs edge to edge); every inner
+   block is capped by .landing__inner-style rules at 1180px with a 24px gutter.
+   ========================================================================= */
+.landing { display: block; }
+.landing + .site-footer { margin-top: 64px; }
+
+/* --- nav: only the landing uses it. Transparent, white, sitting on the photo. --- */
+.nav {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  width: 100%; max-width: 1180px; margin: 0 auto; padding: 22px 24px;
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+}
+.nav__links { display: flex; align-items: center; gap: 20px; }
+/* 44px tall hit areas; at large text sizes the links drop under the logo rather
+   than run off the screen. */
+.nav__links a, .nav__button {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-weight: 600; font-size: 0.92rem; white-space: nowrap;
+}
+.nav__button { font: inherit; font-weight: 600; font-size: 0.92rem; background: none; border: 0; padding: 0; cursor: pointer; }
+.nav--hero { --logo-gap: var(--paper); color: var(--ink); }
+.nav--hero .logo { color: var(--ink); }
+.nav--hero .nav__links a, .nav--hero .nav__button { color: #4f4238; }
+@media (hover: hover) { .nav--hero .nav__links a:hover, .nav--hero .nav__button:hover { color: var(--ink); } }
+.nav__cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 16px; min-height: 44px; font-size: 0.9rem;
+  /* A control's edge: --line-ui holds 3:1 on the paper and the cream. */
+  border: 1px solid var(--line-ui); border-radius: var(--r-pill);
+  transition: background var(--dur-fast) var(--ease-swift), border-color var(--dur-fast) var(--ease-swift);
+}
+.nav--hero .nav__links a.nav__cta { color: var(--ink); }
+@media (hover: hover) { .nav--hero .nav__links a.nav__cta:hover { text-decoration: none; background: rgba(255, 255, 255, 0.7); border-color: var(--ink); } }
+@media (max-width: 640px) {
+  .nav__links .nav__anchor { display: none; }
+}
+/* The narrowest phones: the button tightens so it stays beside the logo instead of
+   dropping under it. */
+@media (max-width: 340px) {
+  .nav { gap: 8px; }
+  .nav__links a.nav__cta { padding-inline: 10px; font-size: 0.82rem; }
+}
+
+/* Logo: the three-circle mark + wordmark (src/components/Logo.tsx). */
+.logo { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: var(--ink); }
+@media (hover: hover) { .logo:hover { text-decoration: none; } }
+.logo__word { font-family: var(--font-display); font-weight: 800; font-size: 1.22rem; letter-spacing: -0.03em; }
+.logo-mark { display: block; flex: none; overflow: visible; }
+/* The stroke is the gap between circles, so it must match whatever sits behind the mark. */
+.logo-mark circle { stroke: var(--logo-gap, var(--bg)); stroke-width: 3; }
+.logo__mark { width: 34px; height: 26px; }
+.back--home { display: inline-flex; align-items: center; gap: 6px; }
+.back__mark { width: 22px; height: 17px; }
+
+/* --- hero: paper, not a dark band. Ink type, and the invitations are the only
+   colour on it (their occasion bands), lit by a soft white glow behind the hand;
+   the page's own cream carries on below. Nav on top, copy left, the fanned hand
+   right (stacked below on a phone). Chosen over the old espresso band, which read
+   as brown rather than premium (Steve, 2026-11-23). --- */
+.hero {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  /* A stage of its own: the lighter paper tone with a warm white glow under the
+     hand, ending on a hairline where the page's cream takes over. */
+  background:
+    radial-gradient(46% 62% at 76% 48%, #fffefb 0%, rgba(255, 254, 251, 0.75) 42%, rgba(255, 254, 251, 0) 76%),
+    var(--paper);
+  border-bottom: 1px solid var(--line-soft);
+}
+.hero__inner {
+  position: relative; flex: 1;
+  width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px 24px 56px;
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+  display: flex; align-items: center; justify-content: space-between; gap: 40px; flex-wrap: wrap;
+}
+.hero__copy { max-width: 560px; color: var(--ink); }
+.hero h1 {
+  font-size: clamp(2.6rem, 5.4vw, 3.8rem); font-weight: 800; line-height: 1.02;
+  letter-spacing: -0.025em; text-wrap: balance; margin: 0 0 18px;
+}
+.hero__sub { font-size: 1.15rem; color: #4f4238; margin: 0 0 28px; max-width: 40ch; }
+.hero__cta { display: flex; gap: 10px 22px; flex-wrap: wrap; align-items: center; }
+/* The one filled button above the fold belongs to the hero, so the second action is a link. */
+.hero__more {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; white-space: nowrap;
+  font-weight: 600; font-size: 1rem; color: var(--ink);
+}
+@media (hover: hover) { .hero__more:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.hero__facts { margin: 24px 0 0; font-size: 0.9rem; color: var(--muted); }
+
+/* White filled button for dark surfaces (the closing band, the recap's card). Same lift as .btn-primary. */
+.btn-light { background: #fff; color: var(--ink); border-color: #fff; }
+@media (hover: hover) { .btn-light:hover { background: var(--paper); border-color: var(--paper); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .btn-light:hover { transform: translateY(-1px); } }
+/* A white ring straight against a white button only makes it look bigger, so its
+   focus ring stands off behind a dark gap (the band's own colour). */
+.cta-band .btn-light:focus-visible {
+  box-shadow: 0 0 0 3px #171311, 0 0 0 6px #fff;
+}
+
+/* The hand of invitations (decorative, aria-hidden): the guest page's .invite card
+   and InviteMedia band at a smaller size. Two other occasions fan out behind the
+   live example, their covers and calendar tiles showing above it. */
+.hero__stack { position: relative; flex: none; width: 500px; }
+.hero-card {
+  position: absolute; margin: 0; width: 300px;
+  /* On paper the cards lift with a soft, warm shadow and a hairline edge. */
+  border: 1px solid rgba(36, 20, 13, 0.06);
+  box-shadow: 0 2px 4px rgba(36, 20, 13, 0.06), 0 28px 60px -24px rgba(36, 20, 13, 0.35);
+}
+.hero-card .invite__media--plain { height: 120px; }
+.hero-card .invite__media { max-height: 180px; }
+.hero-card .invite__media + .invite__body { padding-top: 36px; }
+.hero-card .invite__body { padding: 16px 18px 18px; }
+.hero-card .invite__date { left: 18px; }
+.hero-card .invite__title { font-size: 1.55rem; margin: 0; letter-spacing: -0.015em; }
+/* The two behind sit a little smaller (further away) and high enough that their
+   titles and calendar tiles clear the front card. */
+.hero-card--back { width: 270px; }
+.hero-card--back .invite__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-card--left { --fan: rotate(-7deg); left: 0; top: 4px; transform: var(--fan); }
+.hero-card--right { --fan: rotate(6deg); right: 0; top: 0; transform: var(--fan); }
+/* The front card is in the flow (the two behind are absolute), so the stack is
+   exactly as tall as it: at large text sizes the hero grows with the card instead
+   of cutting it off. Its drop is in rem, so the back cards' titles stay clear of
+   it as their text grows too. */
+/* The front card is in the flow (the two behind are absolute), so the stack is as
+   tall as it, and the hero grows with it at large text sizes. The cards behind are
+   pictures with fixed-size text (and every hero card's calendar tile too), so the
+   hand keeps its shape at any text size and the drop below them can be in px. */
+.hero-card--front {
+  --fan: none; position: relative; margin: 188px 0 0 88px; width: 324px; z-index: 1;
+}
+.hero-card--back .invite__title { font-size: 21px; }
+.hero-card .invite__date { width: 60px; }
+.hero-card .invite__date-mon { font-size: 11.5px; }
+.hero-card .invite__date-day { font-size: 27px; }
+.hero-card__when { margin: 6px 0 0; color: var(--muted); font-weight: 600; }
+.hero-card__going { margin: 12px 0 4px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 0.95rem; }
+.hero-card__items { list-style: none; margin: 0; padding: 0; }
+.hero-card__items .mock__row:first-child { border-top: 1px solid var(--line-soft); }
+.hero-card__items .mock__row { padding: 9px 0; }
+.hero-card__items .item__icon { width: 38px; height: 38px; }
+.hero-card__left { flex: none; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.hero-card__left.mock__row-done { color: var(--go); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  /* One entrance: the hand deals out — the live example rises, then the two behind
+     it fan out from under it. */
+  @keyframes hero-deal {
+    from { opacity: 0; transform: translate(var(--deal-x, 0), 24px) rotate(0deg); }
+    to { opacity: 1; transform: var(--fan); }
+  }
+  .hero-card { animation: hero-deal 700ms var(--ease-out) both; }
+  .hero-card--front { animation-delay: 120ms; }
+  .hero-card--left { --deal-x: 100px; animation-delay: 300ms; }
+  .hero-card--right { --deal-x: -110px; animation-delay: 380ms; }
+}
+@media (max-width: 1100px) {
+  .hero__stack { margin-inline: auto; }
+}
+/* Tablets and small laptops: the copy and the hand stay side by side, the hand a
+   size smaller, so the first screen still shows guests pitching in. (At full size
+   they need 1148px; without this they stack and half the first screen is empty.) */
+@media (min-width: 740px) and (max-width: 1147px) {
+  .hero__inner { flex-wrap: nowrap; gap: 24px; }
+  .hero__copy { flex: 1 1 0; min-width: 0; }
+  .hero__stack { margin-inline: 0; }
+}
+/* From 900px the whole hand fits at a little under full size and still reads. Below that
+   it would be too small to read (9px type at 768px), so a tablet takes the phone's
+   hand instead: the front card at full size, the two behind as coloured corners
+   (the rules under max-width: 899px below). */
+@media (min-width: 900px) and (max-width: 1147px) {
+  .hero__inner { gap: 16px; }
+  .hero__stack { zoom: 0.88; }
+}
+@media (max-width: 640px) {
+  .hero { min-height: 0; }
+  .hero__inner {
+    padding: 28px 24px 40px; gap: 36px;
+    padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+  }
+  /* A phone puts the proof first: the front card (who's going, what's claimed)
+     sits right under the copy with a shorter cover, and the two behind it are only
+     coloured corners at its sides, so the first screen reaches "6 going" and a
+     claim. */
+  .hero__inner { gap: 24px; }
+}
+/* The phone's hand, also a tablet's (see above). */
+@media (max-width: 899px) {
+  .hero__stack { width: 100%; max-width: 360px; margin-inline: auto; }
+  .hero-card--back { width: 60%; }
+  .hero-card--back .invite__media--plain { height: 72px; }
+  .hero-card--back .invite__body { display: none; }
+  .hero-card--back .invite__date { display: none; }
+  .hero-card--left { left: -2%; top: 0; }
+  .hero-card--right { right: -2%; top: 0; }
+  .hero-card--front { margin: 1.25rem 0 0 4%; width: 92%; }
+  .hero-card--front .invite__media--plain { height: 72px; }
+  .hero-card--front .invite__media { max-height: 120px; }
+}
+/* A tablet keeps that hand beside the copy (after the rules above, so it wins). */
+@media (min-width: 740px) and (max-width: 899px) {
+  .hero__stack { flex: none; width: 320px; max-width: none; margin-inline: 0; }
+}
+
+/* --- how it works: stepper + browser-chrome preview --- */
+/* Hash links to #how (the hero's fallback link) land with the same 16px of air as
+   the nav button, and scroll smoothly unless the user asked for less motion. */
+.how {
+  max-width: 1180px; margin: 0 auto; padding: 72px 24px 24px; scroll-margin-top: 16px;
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+}
+@media (prefers-reduced-motion: no-preference) { html:has(> body > .landing) { scroll-behavior: smooth; } }
+.how__head { margin-bottom: 28px; }
+/* The landing's section headings (How it works, the facts) share one size. */
+.how__title, .facts__title {
+  font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  max-width: 24ch; margin: 0 0 10px; text-wrap: balance;
+}
+/* Wide enough for both sentences on one line on a desktop. The second sentence is
+   one block, so where they don't fit side by side the break falls between them,
+   whatever the wording's length (it only wraps inside itself on the narrowest phones). */
+.how__lede { margin: 0; color: var(--muted); max-width: 70ch; }
+.how__lede-more { display: inline-block; text-wrap: balance; }
+.how__skip { text-decoration: underline; text-underline-offset: 3px; }
+.how__grid {
+  display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 0 28px; align-items: start;
+  grid-template-areas: 'steps preview' 'after preview'; grid-template-rows: auto 1fr;
+}
+.how__grid > .steps { grid-area: steps; }
+.how__grid > .preview-frame { grid-area: preview; }
+.how__grid > .steps__after { grid-area: after; }
+/* One column: the steps, then the picture straight under them, then the note. The
+   steps not picked shrink to their titles, so the picture a tap changes sits right
+   below the finger instead of below all three descriptions. */
+@media (max-width: 860px) {
+  .how__grid { grid-template-columns: 1fr; grid-template-areas: 'steps' 'preview' 'after'; gap: 14px; }
+  .step { padding: 12px 14px; min-height: 44px; align-items: center; }
+  .step--on { align-items: flex-start; }
+  .step:not(.step--on) { border-color: var(--line-soft); }
+  .step:not(.step--on) .step__body { display: none; }
+  .steps__after { padding: 0 4px; }
+}
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.step {
+  display: flex; gap: 14px; align-items: flex-start; width: 100%; text-align: left;
+  font: inherit; color: var(--ink); cursor: pointer;
+  padding: 16px; border-radius: var(--r-card); scroll-margin-top: 12px;
+  background: transparent; border: 1px solid transparent;
+  transition: background var(--dur-fast) var(--ease-swift), border-color var(--dur-fast) var(--ease-swift),
+    box-shadow var(--dur-fast) var(--ease-swift);
+}
+.step--on {
+  background: var(--card); border-color: var(--line-soft); box-shadow: 0 1px 2px rgba(36, 20, 13, 0.04);
+}
+@media (hover: hover) {
+  .step:hover { background: var(--card-tint); }
+  .step--on:hover { background: var(--card); }
+}
+.step:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--r-card); }
+.step__num {
+  flex: none; width: 30px; height: 30px; border-radius: var(--r-pill);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.9rem; background: var(--line-soft); color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.step--on .step__num { background: var(--ink); color: #fff; }
+.step__text { display: grid; gap: 2px; }
+.step__title { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+.step__body { font-size: 0.92rem; color: var(--muted); }
+.steps__after { margin: 0; padding: 14px 16px 0; font-size: 0.9rem; color: var(--muted); }
+
+/* The preview card wears browser chrome so it reads as "a screen", not a feature tile. */
+.preview-frame {
+  position: relative;
+  background: var(--card); border: 1px solid var(--line-soft); border-radius: 18px; overflow: hidden;
+  min-height: 420px; box-shadow: var(--shadow-raised);
+  display: flex; flex-direction: column;
+}
+/* Side by side with the steps, the frame is as tall as its tallest picture (the
+   create form), so switching steps doesn't move the page under it. */
+@media (min-width: 861px) { .preview-frame { min-height: 525px; } }
+/* A small laptop gives the picture more of the row, so the guest page's two panes
+   sit side by side with room for a claim button beside each name. */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .how__grid { grid-template-columns: 280px minmax(0, 1fr); gap: 0 24px; }
+}
+.preview-frame__chrome {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+  border-bottom: 1px solid var(--line-soft); background: var(--paper);
+}
+.preview-frame__dot { width: 10px; height: 10px; flex: none; border-radius: var(--r-pill); background: var(--line); }
+.preview-frame__url {
+  margin-left: 10px; min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem;
+  color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Mock-up vocabulary: div-as-input, span-as-button. Nothing in here is interactive. */
+.mock { padding: 28px; max-width: 560px; }
+/* The create and share screens are centred columns in the real app, so the
+   pictures centre theirs too (the guest page fills the frame). */
+.mock--create, .mock--share { margin-inline: auto; width: 100%; }
+.mock__eyebrow {
+  margin: 0 0 4px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--accent-ink);
+}
+.mock__eyebrow--go { color: var(--go); }
+.mock__h3 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.012em; margin: 0 0 18px; }
+.mock__h3--tight { margin-bottom: 6px; }
+.mock__h3--invite { font-size: 1.5rem; line-height: 1.1; margin-bottom: 8px; }
+.mock__p { margin: 0 0 18px; color: var(--muted); }
+.mock__label { margin: 0 0 4px; font-weight: 600; font-size: 0.88rem; }
+.mock__label--gap { margin: 18px 0 8px; }
+.mock__opt { font-weight: 500; color: var(--muted); }
+.mock__field {
+  padding: 12px 13px; border: 1px solid var(--line); border-radius: var(--r-input);
+  background: var(--card); color: var(--ink); line-height: 1.3;
+}
+.mock__field--mono { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mock__two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.mock__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); gap: 8px; }
+.mock__tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 76px; padding: 10px 6px; border-radius: var(--r-ctl);
+  border: 1px solid var(--line-soft); background: var(--card); font-size: 0.8rem; font-weight: 600; text-align: center;
+}
+.mock__tile--on { border: 1.5px solid var(--ink); background: var(--paper); }
+.mock__actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+.mock__hint { font-size: 0.88rem; color: var(--muted); }
+.mock__field--link { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+/* The share screen's options, drawn as a picture of the row (soft tags, no outline),
+   so nothing here looks like a button that does nothing. */
+.mock__share { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 8px; margin-top: 8px; }
+.mock__ghost {
+  display: inline-flex; align-items: center; justify-content: center; padding: 10px;
+  font-weight: 600; font-size: 0.92rem; background: var(--paper); border-radius: var(--r-input);
+}
+
+/* Step 3: the guest page as two panes — invite + board. Stacks under ~700px. It fills
+   the frame's min-height, and the 1px gap over a line-coloured background draws the
+   divider between the panes whether they sit side by side or stacked. Both panes are
+   white so neither merges with the paper-coloured browser bar above. */
+.mock--pitch {
+  flex: 1; padding: 0; max-width: none; display: grid; gap: 1px; background: var(--line-soft);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+/* The invitation pane opens as the real one does: the occasion's cover band with
+   the calendar tile hanging off it (InviteMedia), at the picture's smaller size. */
+.mock__invite { background: var(--card); }
+.mock__invite .invite__media--plain { height: 92px; }
+.mock__invite .invite__media { max-height: 150px; }
+.mock__invite .invite__date { left: 24px; }
+.mock__invite-body { padding: 40px 24px 24px; }
+.mock__when { margin: 0 0 16px; font-weight: 600; font-size: 0.92rem; }
+/* Three across; at large text they drop one under another instead of clipping. */
+.mock__rsvp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); gap: 6px; margin-top: 8px; }
+.mock__rsvp-opt {
+  text-align: center; white-space: nowrap; font-size: 0.88rem; font-weight: 600; padding: 10px 4px;
+  border: 1px solid var(--ink); border-radius: var(--r-ctl);
+}
+.mock__rsvp-opt--on { background: var(--ink); color: #fff; }
+.mock__saved { margin: 10px 0 0; font-size: 0.86rem; font-weight: 700; color: var(--go); }
+.mock__board { padding: 16px 24px 8px; min-width: 0; background: var(--card); }
+.mock__tabs {
+  display: flex; gap: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap; overflow-x: auto; scrollbar-width: none; padding-right: 20px;
+  /* Where the last tab doesn't fit it fades out, as a row that scrolls, not a cut-off
+     word. The fade sits over the row's own end padding, so a tab that fits is untouched. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+}
+.mock__tabs::-webkit-scrollbar { display: none; }
+.mock__tab { flex: none; padding: 8px 0; font-weight: 600; font-size: 0.92rem; color: var(--muted); border-bottom: 2px solid transparent; }
+.mock__tab--on { color: var(--ink); border-bottom-color: var(--ink); }
+/* Wraps: at large text the claim button or status drops under the name instead of
+   sitting on top of it (the text keeps at least 6rem before anything wraps). */
+.mock__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 11px 0; border-top: 1px solid var(--line-soft); }
+.mock__row:first-child { border-top: 0; }
+.mock__row-icon { flex: none; stroke-width: 1.7; }
+.mock__row-text { flex: 1 1 6rem; min-width: 0; display: grid; line-height: 1.3; }
+.mock__row-text strong { font-size: 0.95rem; font-weight: 700; }
+.mock__row-text small { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.mock__row-text .mock__row-done { color: var(--go); font-weight: 700; }
+.mock__claim {
+  flex: none; font-size: 0.85rem; font-weight: 600; white-space: nowrap; padding: 7px 12px;
+  border: 1px solid var(--ink); border-radius: var(--r-ctl);
+}
+.mock__try {
+  display: inline-flex; align-items: center; min-height: 44px; margin: 4px 0 2px;
+  font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+/* The drawn primary controls are links (HowItWorks): a tap on what looks like a
+   button goes to /create or the live example. */
+/* The guest's own claim, tinted as the real list tints it, with the "you" tag. */
+.mock__row--mine { background: var(--accent-band); margin-inline: -12px; padding-inline: 12px; border-radius: 10px; border-top-color: transparent; }
+.mock__row--mine + .mock__row { border-top-color: transparent; }
+.mock__you {
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+  color: var(--ink); background: var(--accent-soft); border-radius: var(--r-pill); padding: 1px 7px; margin-left: 6px;
+}
+.preview-frame__end { display: block; height: 1px; margin-top: -1px; }
+.mock__go { cursor: pointer; text-decoration: none; position: relative; }
+/* They keep their drawn size; the tap area grows to 44px around them. */
+.mock__go::after { content: ''; position: absolute; inset: -5px 0; }
+@media (hover: hover) {
+  .mock__go:hover { text-decoration: none; }
+  .mock__claim.mock__go:hover, .mock__rsvp-opt.mock__go:not(.mock__rsvp-opt--on):hover { background: var(--paper); }
+}
+
+/* Below the desktop layout (after the rules above, so it wins): */
+@media (max-width: 860px) {
+  /* A phone shows the screens as a phone would: a handset outline with the address
+     in a pill, not a squashed desktop window. Two-up fields stack and the occasions
+     sit two by two, as they do on the real pages at this width. */
+  .preview-frame {
+    width: 100%; max-width: 400px; margin-inline: auto; min-height: 0;
+    border: 6px solid var(--ink); border-radius: 36px;
+  }
+  .preview-frame__chrome { justify-content: center; padding: 10px 14px; background: var(--card); }
+  .preview-frame__dot { display: none; }
+  .preview-frame__url { margin: 0; padding: 5px 14px; border-radius: var(--r-pill); background: var(--bg); }
+  .mock--create, .mock--share { padding: 22px 20px 24px; }
+  .mock__two { grid-template-columns: 1fr; }
+  .mock__tiles { grid-template-columns: 1fr 1fr; }
+  /* The one solid dark button on a phone is the real create bar under the picture,
+     so the picture's own main buttons are drawn in outline. */
+  .mock .btn-primary { background: transparent; color: var(--ink); border-color: var(--ink); box-shadow: none; }
+  /* Step 3 is about the bring list, so the invitation above it is cut down on a
+     phone (a shallower cover, no name field): the reply and the first claims then
+     share one screen above the create bar. */
+  .mock__invite .invite__media--plain { height: 3.5rem; }
+  .mock__invite .invite__media { max-height: 96px; }
+  .mock__invite .invite__date { left: 20px; }
+  .mock__invite .mock__field { display: none; }
+  .mock__invite-body { padding: 34px 20px 16px; }
+  .mock__when { margin-bottom: 12px; }
+  .mock__rsvp { margin-top: 0; }
+  .mock__board { padding: 8px 20px 8px; }
+}
+
+/* --- the bits a group chat can't do: heading left, a ruled list of what else the
+   page does right (one column on a phone). Rows, not cards. --- */
+.facts {
+  max-width: 1180px; margin: 0 auto; padding: 72px 24px 0;
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px 48px; align-items: start;
+}
+/* Beside the list on a desktop, the heading rides along while the rows scroll past. */
+.facts__title { max-width: 14ch; position: sticky; top: 24px; }
+.facts__list { list-style: none; margin: 0; padding: 0; }
+/* The promise to guests, one quiet line under the list (in the list's column). */
+.facts__trust { grid-column: 2; margin: 4px 0 0; font-size: 0.95rem; color: var(--muted); }
+.facts__trust a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.fact {
+  /* The label column stops at a third of the row, so at large text sizes the
+     description keeps the room (13rem alone grew to 416px at 200%). */
+  display: grid; grid-template-columns: minmax(0, min(13rem, 34%)) minmax(0, 1fr); gap: 4px 24px;
+  padding: 18px 0; border-top: 1px solid var(--line);
+}
+.fact:last-child { border-bottom: 1px solid var(--line); }
+.fact h3 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.35; margin: 0; }
+.fact p { margin: 0; color: var(--muted); max-width: 60ch; }
+/* The link moves to the next line whole (never "How we treat / your guests"), and
+   still wraps inside itself when the text is too large for one line. */
+.fact a { display: inline-block; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* Under each line, the piece of the page it is about, on the page's own white card:
+   bring-list rows, the date vote's options, the chip-in button, the host's food
+   needs. Pictures (aria-hidden), in the mock-up vocabulary above. */
+.fact__sample {
+  margin-top: 12px; max-width: 26rem; padding: 2px 14px;
+  background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.fact__sample .mock__row { padding: 9px 0; }
+.fact__left { flex: none; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.fact__left.mock__row-done { color: var(--go); font-weight: 700; }
+.fact__dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.6rem), 1fr)); gap: 6px; padding: 12px 0; }
+.fact__date {
+  display: grid; gap: 1px; padding: 8px 10px; line-height: 1.3;
+  background: var(--paper); border-radius: var(--r-input);
+}
+.fact__date strong { font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+.fact__date small { font-size: 0.8rem; color: var(--muted); }
+.fact__date--on { background: var(--go-soft); }
+.fact__date--on small { color: var(--go); font-weight: 700; }
+.fact__chip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 12px 0; }
+.fact__chip small { font-size: 0.82rem; color: var(--muted); }
+/* The samples are pictures, not controls, so nothing in them is drawn as a button
+   (a page that taught "the pictures are tappable" two scrolls up shouldn't offer a
+   dead one): the chip-in amount and "Add to list" are soft tags, the vote counts a
+   tally with the leading date in green. */
+.fact__pill {
+  flex: none; padding: 5px 12px; font-weight: 600; font-size: 0.92rem; white-space: nowrap;
+  background: var(--paper); border-radius: var(--r-input); color: var(--ink);
+}
+@media (max-width: 860px) {
+  .facts { grid-template-columns: 1fr; padding-top: 56px; }
+  .facts__trust { grid-column: auto; }
+  .facts__title { position: static; }
+  .fact { grid-template-columns: 1fr; }
+}
+
+/* --- closing CTA band --- */
+.cta-band {
+  max-width: 1180px; margin: 64px auto 0; padding: 0 24px;
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+}
+.cta-band__inner {
+  /* Near-black, not brown: the page's one dark moment, so the ask stands out. */
+  border-radius: 18px; background: linear-gradient(135deg, #171311, #2a2420); color: #fff; padding: 40px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+}
+.cta-band h2 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 6px; text-wrap: balance; }
+.cta-band__copy p { margin: 0; color: rgba(255, 255, 255, 0.74); }
+.cta-band__copy { flex: 1 1 300px; min-width: 0; }
+/* The visitor's own invitation, blank, tipped like the hero's hand: the guest
+   page's .invite card and InviteMedia band, small. */
+.cta-card {
+  flex: none; width: 220px; margin: 0; transform: rotate(-4deg);
+  box-shadow: 0 6px 14px rgba(15, 8, 4, 0.3), 0 24px 48px -20px rgba(15, 8, 4, 0.7);
+}
+.cta-card .invite__media--plain { height: 92px; }
+.cta-card .invite__media + .invite__body { padding-top: 34px; }
+.cta-card .invite__body { padding: 14px 16px 16px; }
+.cta-card .invite__date { left: 16px; transform: scale(0.85); transform-origin: left bottom; }
+.cta-card .invite__title { font-size: 1.35rem; margin: 0; color: var(--ink); }
+.cta-card__host { margin: 4px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+/* At large text sizes the label wraps inside the button rather than push past the band. */
+.cta-band__btn { flex: none; max-width: 100%; white-space: normal; text-align: center; }
+.cta-band :focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 0 4.5px #fff; }
+@media (max-width: 640px) {
+  .cta-band__inner { padding: 28px; }
+  .cta-card { width: 200px; }
+}
+/* Stacked (phones and tablets): the ask comes first, the heading then the button,
+   with the blank invitation under them. The phone's create bar leaves when this
+   button arrives, so it no longer rides across the card on the way. */
+@media (max-width: 860px) {
+  .cta-band__copy { order: 1; flex-basis: 100%; }
+  .cta-band__btn { order: 2; }
+  .cta-card { order: 3; margin-top: 8px; }
+}
+
+/* --- the apps, under the closing band: a quiet line for hosts, never a rival to
+   "Create a party". Store badges are the stores' own artwork, unaltered. --- */
+.apps {
+  max-width: 1180px; margin: 40px auto 0; padding: 0 24px; text-align: center;
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+}
+.apps__title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 4px; color: var(--ink); }
+.apps__note { margin: 0 auto; max-width: 34rem; color: var(--muted); text-wrap: balance; }
+.apps__note a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.apps__badges { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; }
+.apps__badge { display: inline-flex; border-radius: 8px; }
+.apps__badge img { display: block; height: 40px; width: auto; }
+/* Google's file carries its own clear space around the badge: drawn taller so the
+   badge itself matches Apple's 40px, with the clear space pulled back in. */
+.apps__badge--play img { height: 60px; margin: -10px -9px; }
+@media (hover: hover) { .apps__badge:hover { opacity: 0.85; } }
+.apps__legal { margin: 14px auto 0; max-width: 34rem; font-size: 0.75rem; color: var(--muted); }
+
+/* =========================================================================
+   GUEST
+   ========================================================================= */
+.guest { padding-bottom: 88px; }
+
+/* The live guest page: one invitation card (sticky on desktop) + one tabbed
+   board. Everything the old vertical stack held as separate cards lives
+   inside these two now. The recap keeps the single-column .shell layout. */
+.guest-grid {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.guest-grid__invite { position: sticky; top: 24px; min-width: 0; }
+.guest-grid__board { min-width: 0; }
+
+/* Live-page invitation card overrides — scoped to the grid so the recap's
+   .invite (single column, own doc) keeps its current look. */
+.guest-grid .invite {
+  border-radius: 16px;
+  box-shadow: var(--shadow-raised);
+  margin-bottom: 0;
+}
+.guest-grid .invite__media { aspect-ratio: 4 / 3; max-height: none; }
+.guest-grid .invite__media--plain { height: 168px; }
+/* Top padding stays 40px from `.invite__media + .invite__body` (equal specificity,
+   later in the file); only the sides and bottom widen here. */
+.guest-grid .invite__body { padding-inline: 22px; padding-bottom: 22px; }
+.guest-grid .invite__date { left: 22px; }
+.guest-grid .invite__title { font-size: 2.3rem; line-height: 1.04; }
+
+/* Facts: two rows on desktop, one combined "date · place" line on mobile.
+   Both are in the DOM; each breakpoint hides the other (screen readers
+   follow display, so only one is ever announced). */
+@media (min-width: 900px) {
+  .invite__facts li.invite__fact--mobile { display: none; }
+}
+@media (max-width: 899px) {
+  .invite__facts li.invite__fact--desktop { display: none; }
+}
+
+/* Inline " · Add to calendar" link in the date fact. */
+.cal-link {
+  color: var(--muted); font-weight: 500; white-space: nowrap;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+@media (hover: hover) { .cal-link:hover { color: var(--ink); } }
+
+/* The RSVP region lives inside the invitation card, under the body. */
+.invite__rsvp {
+  border-top: 1px solid var(--line-soft);
+  background: var(--card-tint);
+  padding: 18px 22px 22px;
+}
+.invite__rsvp .card__title { margin: 0 0 12px; }
+.invite__headcount { margin: 0 0 10px; font-weight: 600; }
+.invite__rsvp .seg { margin-top: 0; gap: 8px; }
+.invite__rsvp .ok, .invite__rsvp .error { margin-top: 12px; }
+
+.rsvp-dayone { margin: -6px 0 10px; font-size: 0.9rem; color: var(--muted); }
+.rsvp-name { margin-bottom: 10px; }
+.rsvp-name--error { border-color: var(--pop); box-shadow: 0 0 0 3px var(--pop-soft); }
+.rsvp-name__error { margin: 6px 0 10px; }
+
+/* Row under the pills: plus-one stepper left, reminder link right. */
+.rsvp-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 14px; flex-wrap: wrap;
+}
+.rsvp-row__side { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.rsvp-row__label { font-size: 0.9rem; font-weight: 600; }
+.rsvp-reminder { font-size: 0.88rem; }
+.rsvp-reminder-on { font-size: 0.88rem; color: var(--go); font-weight: 700; }
+.rsvp-email { margin-top: 10px; display: flex; gap: 8px; align-items: center; }
+.rsvp-email .input { flex: 1; min-width: 0; }
+.rsvp-confirm { margin-top: 10px; }
+.rsvp-confirm__more summary {
+  cursor: pointer; display: inline; color: var(--ink);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.rsvp-confirm__more[open] summary { font-weight: 600; }
+/* "Any food needs?": a disclosure under the reply; only the host sees the ticks. */
+.rsvp-food { margin-top: 12px; }
+.rsvp-food__toggle { font-size: 0.88rem; }
+.rsvp-food__count { color: var(--muted); }
+.rsvp-food__panel { margin-top: 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.rsvp-food__panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; width: 100%; }
+.rsvp-food__note { margin: 0 0 4px; }
+.rsvp-food__opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 8px; }
+/* Each row is the label, so the whole 44px line ticks the box. */
+.rsvp-food__opt {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; margin: 0 -8px;
+  border-radius: 10px; font-size: 0.92rem; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-swift);
+}
+.rsvp-food__opt input { width: 18px; height: 18px; margin: 0; flex: none; }
+
+/* "Find the date": in the invitation card in place of the reply buttons while the
+   party has no date. Each date is a toggle (aria-pressed), the total under it. */
+.datevote__lead { margin: -6px 0 12px; }
+.rsvp-lead { margin: -6px 0 10px; font-weight: 600; }
+.datevote__opts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.datevote__opt, .datevote__row {
+  display: grid; gap: 2px; text-align: left; width: 100%; min-height: 44px; padding: 10px 14px;
+  font: inherit; color: var(--ink); background: #fff;
+  border: 1px solid var(--line-ui); border-radius: var(--r-ctl);
+}
+.datevote__opt {
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-swift), color var(--dur-fast) var(--ease-swift),
+    border-color var(--dur-fast) var(--ease-swift), filter var(--dur-fast) var(--ease-swift);
+}
+.datevote__opt--on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.datevote__opt[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) {
+  .datevote__opt:not([aria-disabled='true']):hover { border-color: var(--ink); }
+}
+.datevote__when { font-weight: 700; }
+.datevote__count { font-size: 0.86rem; }
+.datevote__names { font-size: 0.84rem; overflow-wrap: anywhere; }
+.datevote__opt:not(.datevote__opt--on) .datevote__count,
+.datevote__opt:not(.datevote__opt--on) .datevote__names,
+.datevote__row .datevote__count,
+.datevote__row .datevote__names { color: var(--muted); }
+.datevote__save { margin-top: 12px; }
+.datevote__clear { margin-top: 10px; }
+.datevote__cleared { margin: 10px 0 0; }
+/* The create form's date rows (two to six). */
+.datevote-create { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; }
+.datevote-create__legend { margin: 0; padding: 0; }
+.datevote-create .hint { margin: 2px 0 8px; }
+.datevote-create__rows { display: grid; gap: 8px; }
+/* "Times are in Madrid time · Change" under a date field (TimeZoneField), and the
+   viewer's-own-clock note (YourTimeNote) on the invitation and above the date vote. */
+.zone-field { margin: 4px 0 0; }
+.zone-field__select { width: auto; max-width: 100%; margin-top: 4px; }
+.invite__yourtime { display: block; color: var(--muted); font-size: 0.875em; }
+.datevote__zone { display: block; margin: 0 0 10px; }
+.datevote-create__row { display: flex; align-items: center; gap: 10px; }
+.datevote-create__row .input { flex: 1; min-width: 0; }
+.datevote-create__remove, .datevote-create__add { min-height: 44px; font-size: 0.9rem; }
+
+/* Plus-one stepper: a pill with − n +. 34px buttons sit inside a 44px row. */
+.stepper {
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--line-ui); border-radius: 999px; overflow: hidden;
+  flex: none;
+}
+.stepper__btn {
+  width: 34px; height: 34px; padding: 0; border: none; cursor: pointer;
+  background: none; color: var(--ink); font: inherit; font-size: 1.05rem; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+@media (hover: hover) { .stepper__btn:not([aria-disabled='true']):hover { background: var(--paper); } }
+/* At min/max (and while busy) the buttons are aria-disabled so they keep focus. */
+.stepper__btn:disabled, .stepper__btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+.stepper__count { min-width: 28px; text-align: center; font-weight: 700; font-size: 0.95rem; }
+.stepper--lg .stepper__btn { width: 40px; height: 40px; }
+
+/* Returning guest: the whole RSVP region is one summary row. */
+.rsvp-summary { display: flex; align-items: center; gap: 12px; }
+.rsvp-summary__dot { width: 12px; height: 12px; border-radius: 999px; flex: none; }
+.rsvp-summary__dot--yes { background: var(--go); }
+.rsvp-summary__dot--maybe { background: var(--amber); }
+.rsvp-summary__dot--no { background: var(--line); }
+.rsvp-summary__main { flex: 1; min-width: 0; }
+.rsvp-summary__name { margin: 0; font-weight: 700; }
+.rsvp-summary__sub { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
+.rsvp-summary__change { min-height: 36px; flex: none; }
+
+/* Actions under the invitation card: forward + chip in. */
+.invite-actions { display: flex; gap: 10px; margin-top: 12px; }
+.invite-actions .btn { flex: 1; min-height: 44px; }
+.invite-actions__share { position: relative; flex: 1; display: flex; min-width: 0; }
+.invite-actions__hint { margin: 8px 2px 0; }
+.share-pop {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 20;
+  padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 28px -12px rgba(36, 20, 13, 0.35);
+}
+.share-pop .share { gap: 10px; }
+.share-pop .share-channels .btn { min-width: 84px; }
+
+.cover {
+  position: relative; border-radius: var(--r-card); overflow: hidden;
+  border: 1px solid var(--line-soft); margin-bottom: 18px;
+  background:
+    radial-gradient(120% 120% at 80% -10%, rgba(255, 255, 255, 0.14), transparent 60%),
+    linear-gradient(135deg, #1f120c, #4a2e1f);
+}
+
+/* Invitation card (guest page): photo or espresso band, then the facts on white. */
+.invite {
+  background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r-card);
+  overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow-card);
+}
+.invite__media {
+  position: relative; aspect-ratio: 16 / 9; max-height: 280px; width: 100%;
+  background:
+    radial-gradient(120% 120% at 80% -10%, rgba(255, 255, 255, 0.14), transparent 60%),
+    linear-gradient(135deg, #1f120c, #4a2e1f);
+}
+.invite__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.invite__media--plain { aspect-ratio: auto; height: 140px; }
+
+/* Occasion colours (InviteMedia): the no-photo cover band is the occasion's
+   colour (--occ-a into --occ-deep), patterned with its bring-list motifs in
+   --occ-motif; --occ-deep also fills the date tile's month strip, so it must
+   carry white text at 4.5:1 (all do, 5.9:1 or more). No class = espresso. */
+.occ { --occ-a: #4a2e1f; --occ-deep: #1f120c; --occ-motif: rgba(255, 255, 255, 0.26); }
+.occ--bbq { --occ-a: #c8541f; --occ-deep: #8a3010; --occ-motif: rgba(255, 222, 190, 0.46); }
+.occ--birthday { --occ-a: #c73a5c; --occ-deep: #8f1f40; --occ-motif: rgba(255, 214, 226, 0.46); }
+.occ--house_party { --occ-a: #6a3f9c; --occ-deep: #43246b; --occ-motif: rgba(232, 214, 255, 0.42); }
+.occ--dinner_party { --occ-a: #8a2a3c; --occ-deep: #561525; --occ-motif: rgba(255, 220, 214, 0.4); }
+.occ--bring_a_dish { --occ-a: #5a8a3e; --occ-deep: #335a24; --occ-motif: rgba(236, 255, 214, 0.44); }
+.occ--games_night { --occ-a: #22707f; --occ-deep: #11454f; --occ-motif: rgba(210, 248, 255, 0.4); }
+.occ--kids_party { --occ-a: #eba030; --occ-deep: #9a520c; --occ-motif: rgba(255, 255, 255, 0.6); }
+.occ--leaving_do { --occ-a: #33568c; --occ-deep: #1d355e; --occ-motif: rgba(214, 228, 255, 0.4); }
+.occ--hen_stag { --occ-a: #d65c80; --occ-deep: #9e3557; --occ-motif: rgba(255, 230, 238, 0.52); }
+.occ--christmas_do { --occ-a: #2f7448; --occ-deep: #1b4a2d; --occ-motif: rgba(255, 196, 186, 0.48); }
+.occ--bonfire_night { --occ-a: #3a2a55; --occ-deep: #191028; --occ-motif: rgba(245, 166, 76, 0.65); }
+.invite__media--plain {
+  background:
+    radial-gradient(90% 140% at 85% 0%, rgba(255, 255, 255, 0.16), transparent 60%),
+    linear-gradient(140deg, var(--occ-a), var(--occ-deep));
+}
+.occ-pattern { position: absolute; inset: 0; color: var(--occ-motif); }
+
+/* The calendar tile on the cover (the My parties tile, grown): month on the
+   occasion's deep colour, the day below. With no date, the occasion's icon. */
+.invite__date {
+  position: absolute; left: 20px; bottom: -24px; width: 60px;
+  display: flex; flex-direction: column; align-items: stretch; text-align: center;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line-soft);
+  border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-raised); line-height: 1;
+}
+.invite__date-mon {
+  background: var(--occ-deep); color: #fff;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; padding: 5px 0 4px;
+}
+.invite__date-day {
+  font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; padding: 7px 0 9px;
+}
+.invite__date--icon { height: 60px; align-items: center; justify-content: center; color: var(--occ-deep); }
+.invite__date--icon svg { width: 30px; height: 30px; }
+.invite__media + .invite__body { padding-top: 40px; }
+.invite__body { padding: 20px 20px 22px; }
+.invite__body .eyebrow { margin: 0 0 6px; }
+.invite__title {
+  font-size: clamp(1.9rem, 7vw, 2.6rem); font-weight: 800; letter-spacing: -0.025em;
+  line-height: 1.06; margin: 0 0 14px; text-wrap: balance; overflow-wrap: anywhere;
+}
+.invite__host { margin: -8px 0 14px; color: var(--muted); font-weight: 600; }
+.invite__facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.invite__facts li { display: flex; align-items: flex-start; gap: 10px; font-weight: 600; }
+.invite__facts svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--muted); }
+.invite__vibe {
+  margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line-soft); color: var(--muted);
+}
+.cover--hero { min-height: 280px; display: flex; align-items: flex-end; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover__scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(15, 8, 4, 0.62), rgba(15, 8, 4, 0.12) 55%, rgba(15, 8, 4, 0.05));
+}
+.cover__content { position: relative; width: 100%; padding: 24px 20px 20px; }
+.cover__avatar {
+  width: 52px; height: 52px; border-radius: 16px; background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.35); color: #fff; backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; margin-bottom: 14px;
+}
+.cover__eyebrow {
+  margin: 0 0 6px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.75);
+}
+.cover__title {
+  font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 800; color: #fff;
+  letter-spacing: -0.025em; line-height: 1.05; margin: 0; text-wrap: balance;
+}
+.cover__when { margin: 10px 0 0; color: rgba(255, 255, 255, 0.88); font-weight: 600; }
+.cover__pill {
+  position: absolute; right: 14px; top: 14px;
+  background: rgba(255, 255, 255, 0.92); color: var(--ink);
+  font-size: 0.82rem; font-weight: 700; padding: 6px 12px; border-radius: var(--r-pill);
+  box-shadow: var(--shadow-card); backdrop-filter: blur(4px);
+}
+/* recap header (post-event view — PartyRecap still uses these) */
+.party-head { padding: 6px 4px 4px; }
+.party-head__title { font-size: 2rem; font-weight: 800; margin: 0 0 16px; }
+.party-meta {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px;
+  margin: 0 4px 6px; padding: 0 0 4px;
+}
+.party-meta div { display: block; }
+.party-meta dt {
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--micro); margin-bottom: 2px;
+}
+.party-meta dd { margin: 0; font-weight: 600; font-size: 1rem; }
+
+/* bring list: icon · name + claimants · status · action, one grid row. */
+.list { list-style: none; padding: 0; margin: 0; display: grid; }
+.item { border-top: 1px solid var(--line-soft); }
+.item:first-child { border-top: none; }
+.item--mine {
+  background: var(--accent-band);
+  margin: 0 -18px; padding-left: 18px; padding-right: 18px;
+}
+/* Adjacent owned rows share the tint — no line between them. */
+.item--mine + .item--mine { border-top-color: transparent; }
+/* The status and action tracks are fixed, not auto: claiming swaps "2 more
+   needed" for "All sorted ✓" and "I'll bring this" for "Change", and auto tracks
+   would re-flow the name column (and the row's height) under the guest's finger. */
+.item__row {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) 7rem 8.5rem;
+  gap: 12px; align-items: center; padding: 12px 0;
+}
+.item__act { justify-self: end; }
+.item__icon, .icon-pick__trigger {
+  width: 36px; height: 36px; border-radius: 10px; flex: none;
+  display: grid; place-items: center;
+  background: var(--accent-mid); color: var(--accent-on);
+}
+.item__icon svg { width: 22px; height: 22px; stroke-width: 1.6; }
+.item__text { min-width: 0; display: grid; }
+.item__name { font-weight: 700; overflow-wrap: anywhere; }
+.item__claimants { font-size: 0.84rem; color: var(--muted); overflow-wrap: anywhere; }
+.item__status { font-size: 0.84rem; font-weight: 700; color: var(--muted); white-space: nowrap; text-align: right; }
+.item__status--done { color: var(--go); }
+.btn-claim {
+  border-color: var(--ink); border-radius: var(--r-ctl); min-height: 44px; white-space: nowrap;
+}
+@media (hover: hover) { .btn-claim:not(:disabled):hover { background: var(--paper); } }
+/* Ghost "Change" toggle on rows the guest owns; pressed state goes ink. */
+.btn-change {
+  border: 1px solid var(--line-ui); color: var(--muted); background: transparent;
+}
+.btn-change--on { border-color: var(--ink); color: var(--ink); background: transparent; }
+@media (hover: hover) {
+  .btn-change:not(:disabled):hover { background: var(--paper); }
+  .btn-change--on:not(:disabled):hover { background: transparent; }
+}
+
+/* The "You're bringing" intro strip above a guest's own claims. */
+.claim-summary {
+  background: var(--accent-soft); border-radius: 10px; padding: 10px 14px;
+  font-size: 0.9rem; display: flex; justify-content: space-between;
+  gap: 12px; margin-bottom: 6px; align-items: baseline;
+}
+.claim-summary__mine {
+  min-width: 0;
+  /* Clamped so a long "You're bringing" list can't grow the strip and push the rows. */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+/* The strip reserves two lines from the start, so its first claim (when the
+   lead may wrap: a long item name does even on desktop) never moves the list. */
+.claim-summary { min-height: calc(2 * 1.55em + 20px); }
+.bring-footnote { margin: 10px 0 4px; }
+.claim-summary__open { font-weight: 700; color: var(--muted); flex: none; }
+
+/* Edit row (Change): directly under the owned row, same tint, aligned under
+   the name (36 icon + 12 gap + 18 panel padding). */
+.item-edit {
+  background: var(--accent-band);
+  margin: 0 -18px; padding: 4px 18px 14px 66px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.item-edit__label { font-size: 0.88rem; color: var(--muted); }
+.item-edit__save { margin-left: auto; }
+.item-edit__cancel { font-size: 0.88rem; margin-left: auto; }
+/* qty_needed === 1: no stepper, so the release link is the whole row, left. */
+.item-edit__cancel--solo { margin-left: 0; }
+/* The row's busy / nothing-to-save states are aria-disabled (they keep focus). */
+.item-edit [aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+
+/* A narrow board (desktop windows just over 900px) stacks the status under the
+   name, as phones do below, so the name keeps its room beside the fixed action. After the base .item__* rules:
+   same specificity, so source order decides. */
+.board__panel--list { container-type: inline-size; }
+@container (max-width: 480px) {
+  .item__row { grid-template-columns: 36px minmax(0, 1fr) 8.5rem; gap: 6px 12px; }
+  .item__icon { grid-row: 1; grid-column: 1; }
+  .item__text { grid-row: 1; grid-column: 2; }
+  .item__status { grid-row: 2; grid-column: 2; text-align: left; }
+  .item__act { grid-row: 1; grid-column: 3; }
+}
+
+/* rsvp choice pills */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.seg__opt {
+  font: inherit; font-weight: 600; min-height: 44px; padding: 10px 8px; cursor: pointer;
+  background: #fff; color: var(--ink); border: 1px solid var(--ink); border-radius: var(--r-ctl);
+  transition: background var(--dur-fast) var(--ease-swift), color var(--dur-fast) var(--ease-swift);
+}
+.seg__opt--on { background: var(--ink); color: #fff; }
+@media (hover: hover) {
+  .seg__opt:hover { background: var(--paper); }
+  .seg__opt--on:hover { background: var(--ink); }
+}
+.seg__opt:disabled { cursor: not-allowed; opacity: 0.7; }
+.seg__opt--on:disabled { opacity: 1; }
+
+/* songs: add form first, then tile rows under it. */
+.songs { list-style: none; padding: 0; margin: 14px 0 0; display: grid; }
+.songs__row {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line-soft);
+}
+.songs__title { min-width: 0; overflow-wrap: anywhere; }
+.songs__meta {
+  font-size: 0.82rem; color: var(--muted); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.song-tile {
+  width: 28px; height: 28px; border-radius: 7px; background: var(--accent-soft);
+  color: var(--ink); font-size: 0.95rem; display: grid; place-items: center;
+}
+.songs--empty {
+  margin-top: 14px; border: 1px dashed var(--line); border-radius: 10px;
+  padding: 14px; text-align: center; font-size: 0.9rem; color: var(--muted);
+  background: var(--paper);
+}
+.song-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+/* Below 640px: the title on its own row, artist + Add share the next. */
+@media (max-width: 639.9px) {
+  .song-add { grid-template-columns: 1fr auto; }
+  .song-add__title { grid-column: 1 / -1; }
+}
+/* Host dashboard's inline note tile (HostAdmin) — kept for that surface. */
+.song-note {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 7px; background: var(--paper);
+  color: var(--ink); font-size: 0.85rem; margin-right: 8px; flex: none;
+}
+
+/* ---------- host updates (guest page) ----------
+   The host's pinned strip above the board: accent edge so an update reads as
+   news, not another section. No heading — the avatar + name carry the "who". */
+.host-updates {
+  border-left: 4px solid var(--accent);
+  padding: 14px 18px;
+  margin: 0 0 14px;
+}
+.host-updates__row { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
+.host-updates__avatar { width: 36px; height: 36px; }
+.host-updates__meta { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.host-updates__toggle > summary {
+  list-style: none; text-align: right; margin-top: 2px; padding: 2px 4px;
+  font-size: 0.85rem; color: var(--ink); text-decoration: underline; cursor: pointer;
+}
+.host-updates__toggle > summary::-webkit-details-marker { display: none; }
+.host-updates__toggle:not([open]) .host-updates__less,
+.host-updates__toggle[open] .host-updates__count { display: none; }
+.host-updates__rest .host-updates__row {
+  border-top: 1px solid var(--line-soft); padding-top: 12px; margin-top: 12px;
+}
+/* Body text of a host update (kept from the old announce card). */
+.announce__body { margin: 0; white-space: pre-wrap; }
+.announce__when { margin: 4px 0 0; font-size: 0.78rem; color: var(--muted); }
+
+/* host composer history */
+.announce-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+.announce-list__item {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--paper);
+}
+.announce-list__body { margin: 0; white-space: pre-wrap; font-size: 0.92rem; }
+
+/* ---------- who's coming (guest list) ---------- */
+.guestlist { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.guestlist__item {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
+  border: 1px solid var(--line-soft); border-radius: var(--r-pill);
+  background: var(--paper); font-size: 0.9rem; font-weight: 600;
+}
+.guestlist__avatar { width: 24px; height: 24px; font-size: 0.7rem; font-weight: 800; }
+.guestlist__plus { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+.guestlist__more { margin-top: 12px; }
+/* Text-aligned link buttons: no inline padding, so they line up with the
+   heading or list above them. */
+.guestlist__more, .host-rail__when .link-btn, .host-mobile-head__title .link-btn { padding-inline: 0; }
+
+/* ---------- the board (right column): one card, three tabs ----------
+   Tab buttons reuse .host-tabs__tab (ink underline, -1px overlap); only the
+   row is new. Panels keep their own padding per spec. */
+.board {
+  background: var(--card); border: 1px solid var(--line-soft);
+  border-radius: 14px; overflow: hidden;
+}
+.board__tabs {
+  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  padding: 8px 10px 0; border-bottom: 1px solid var(--line-soft);
+}
+.board__tabs::-webkit-scrollbar { display: none; }
+.board__panel[hidden] { display: none; }
+.board__panel--list { padding: 14px 18px 6px; }
+.board__panel--songs { padding: 14px 18px 18px; }
+.board__panel--who { padding: 14px 18px 18px; }
+
+/* Board-column spacing: the report link sits below everything. */
+.guest-grid__board > .report-link { margin: 16px 0 0; }
+
+/* ---------- install prompt (host surfaces only) ---------- */
+.install { border: 1px dashed var(--line); background: var(--paper); }
+.install--note {
+  display: flex; align-items: flex-start; gap: 10px; border-radius: 12px; padding: 10px 12px;
+  margin-top: 14px; font-size: 0.85rem; color: var(--muted);
+}
+.install__text { margin: 0; flex: 1; }
+.install__text .link-btn { font-size: inherit; padding: 0; }
+.install__x {
+  flex: none; background: none; border: none; color: var(--muted); cursor: pointer;
+  font: inherit; font-size: 0.85rem; padding: 0 2px; min-width: 24px; min-height: 24px;
+}
+@media (hover: hover) { .install__x:hover { color: var(--ink); } }
+
+/* ---------- report link + form ---------- */
+/* Low-key by design: present and reachable, but never competing with the party. */
+.report-link { text-align: center; margin: 4px 0 0; }
+.report-link a { font-size: 0.82rem; color: var(--muted); }
+.report-reasons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+/* Holds the Turnstile iframe's space before it lands (also gives the visibility
+   observer a non-zero box, and stops layout shift when the challenge appears). */
+.turnstile-wrap > div { min-height: 65px; }
+.report-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.report-item { border: 1px solid var(--line-soft); border-radius: var(--r-card); padding: 14px; background: var(--paper); }
+.report-item__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.report-item__title { margin: 0; font-weight: 700; }
+.report-item__meta { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
+.report-item__when { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.report-item__detail { margin: 10px 0 0; white-space: pre-wrap; }
+.report-item__takedown { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* ---------- admin metrics table ---------- */
+/* tabIndex=0 + role=region on the div (keyboard users can scroll the overflow);
+   the outline only shows on keyboard focus, matching the app's focus-ring. */
+.metrics-wrap { overflow-x: auto; }
+.metrics-wrap:focus-visible { box-shadow: var(--focus-ring); outline: 2px solid transparent; outline-offset: 2px; }
+.metrics { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.metrics th, .metrics td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.metrics thead th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.metrics tbody th { font-weight: 700; white-space: nowrap; }
+.metrics__value { font-weight: 700; white-space: nowrap; }
+/* The definition is the only column that wraps. Without a floor, a phone squeezes it to
+   a word per line (rows hundreds of px tall) instead of letting .metrics-wrap scroll. */
+.metrics td:last-child { min-width: 16rem; }
+.metrics__flag { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-left: 6px; }
+.metrics__flag--on { color: var(--go); }
+.metrics__flag--off { color: var(--pop); }
+
+/* sticky create CTA */
+.sticky-cta {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 88%, transparent) 65%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  mask-image: linear-gradient(to top, black 72%, transparent);
+  -webkit-mask-image: linear-gradient(to top, black 72%, transparent);
+  z-index: 20;
+}
+/* display: flex (not .btn's inline-flex) so margin: auto centres it on a wide, sideways phone. */
+.sticky-cta .btn { display: flex; max-width: 560px; margin: 0 auto; padding-inline: 16px; font-size: 0.95rem; }
+/* Keeps the arrow with its words if the label ever has to wrap. */
+.sticky-cta__tail { white-space: nowrap; }
+/* Below 390px the full label needs two lines; the short one keeps the bar one line tall. */
+@media (max-width: 389.9px) { .sticky-cta__lead { display: none; } }
+/* On the live page the bar appears once the guest replies: it rises in from the
+   bottom edge then, as the reply's one moment (a fade under reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  .sticky-cta--arrive .sticky-cta { animation: sticky-arrive var(--dur-slow) var(--ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticky-cta--arrive .sticky-cta { animation: toast-fade-in var(--dur-med) ease-out both; }
+}
+@keyframes sticky-arrive { from { transform: translateY(100%); } }
+
+/* Inline (not sticky): the peak-intent "make yours" card below the board.
+   Desktop only — mobile gets the sticky CTA instead. */
+.peak-card {
+  border: 1px solid var(--line); background: var(--paper);
+  border-radius: 14px; padding: 16px 18px; margin-top: 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.peak-card__body strong { font-size: 1.02rem; font-family: var(--font-display); }
+.peak-card__body p { margin: 4px 0 0; font-size: 0.9rem; }
+.peak-card__actions { margin: 0; }
+
+/* =========================================================================
+   CREATE — starter-list tiles
+   ========================================================================= */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 460px) { .field-row { grid-template-columns: 1fr; } }
+
+.chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chip { cursor: pointer; }
+.chip input, .tile input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+  display: inline-flex; align-items: center; padding: 9px 16px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-ui); background: #fff; color: var(--ink);
+  font-weight: 600; font-size: 0.92rem;
+  transition: background var(--dur-fast) var(--ease-swift), border-color var(--dur-fast) var(--ease-swift), box-shadow var(--dur-fast) var(--ease-swift);
+}
+@media (hover: hover) { .chip span:hover { border-color: var(--ink); } }
+.chip input:checked + span {
+  background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: var(--shadow-accent);
+}
+.chip input:focus-visible + span { box-shadow: var(--focus-ring); }
+
+/* Template picker: icon tiles (radio inputs, visually hidden but focusable). */
+.form-section { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.tile-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+@media (min-width: 520px) { .tile-group { grid-template-columns: repeat(4, 1fr); } }
+.tile { cursor: pointer; position: relative; }
+.tile__face {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  height: 100%; min-height: 76px; padding: 10px 6px; text-align: center;
+  border: 1px solid var(--line-ui); border-radius: var(--r-ctl); background: #fff; color: var(--ink);
+  transition: background var(--dur-fast) var(--ease-swift), border-color var(--dur-fast) var(--ease-swift);
+}
+.tile__face svg { width: 24px; height: 24px; stroke-width: 1.6; }
+.tile__label { font-size: 0.8rem; font-weight: 600; line-height: 1.2; }
+@media (hover: hover) { .tile:hover .tile__face { border-color: var(--ink); } }
+.tile input:checked + .tile__face { border: 1.5px solid var(--ink); background: var(--paper); }
+.tile input:focus-visible + .tile__face { box-shadow: var(--focus-ring); }
+
+/* Arriving from a party: one row naming the bring list the new party starts
+   with, in the bring list's own icon tile; the tiles fold behind "Pick a
+   different starter instead". */
+.start-list {
+  display: flex; align-items: center; gap: 12px; margin-top: 10px;
+  padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: var(--r-ctl); background: var(--paper);
+}
+.start-list__icon {
+  flex: none; width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-mid); color: var(--accent-on);
+}
+.start-list__icon svg { width: 22px; height: 22px; }
+.start-list__text { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.start-list__names { display: block; font-weight: 400; font-size: 0.9rem; color: var(--muted); }
+.start-list__change { margin-top: 6px; }
+
+/* Optional fields behind a disclosure — "start simple, add the details later". */
+.more-details { margin-top: 14px; }
+.more-details summary {
+  cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--muted);
+  min-height: 40px; display: inline-flex; align-items: center; gap: 8px;
+}
+.more-details summary::before { content: '+'; font-size: 1.1rem; }
+.more-details[open] summary::before { content: '−'; }
+@media (hover: hover) { .more-details summary:hover { color: var(--ink); } }
+.more-details[open] summary { color: var(--ink); }
+
+/* =========================================================================
+   CREATED ("Now invite people") — one share card, one private host-link card
+   ========================================================================= */
+/* .success is still the centred not-found layout. */
+.success { text-align: center; padding: 18px 0 4px; }
+
+.created-head { padding: 10px 0 6px; }
+.created-head .eyebrow { margin: 0 0 8px; }
+.created-head h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 8px; text-wrap: balance; }
+.created-head .muted { margin: 0; }
+.eyebrow--go { color: var(--go); }
+.eyebrow--warn { color: var(--warn-ink); }
+
+.share-card { padding: 0; overflow: hidden; box-shadow: var(--shadow-raised); }
+.share-card__band {
+  display: flex; gap: 12px; align-items: center; padding: 14px 18px;
+  background: var(--card-tint); border-bottom: 1px solid var(--line-soft);
+}
+.share-card__thumb {
+  width: 64px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; display: block;
+}
+.share-card__thumb--swatch { background: linear-gradient(135deg, #1f120c, #4a2e1f); }
+.share-card__meta { flex: 1; min-width: 0; }
+.share-card__meta .eyebrow { margin: 0 0 2px; }
+.share-card__title { font-size: 1.05rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.share-card__band .link-btn { flex: none; }
+.share-card__body { padding: 18px; }
+@media (max-width: 399.9px) {
+  /* In one row with the thumbnail and Preview, the title gets a word per line;
+     Preview moves under the title instead. */
+  .share-card__band { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; }
+  .share-card__thumb { width: 56px; height: 42px; grid-row: span 2; }
+  .share-card__band .link-btn { grid-column: 2; justify-self: start; padding: 0; }
+}
+
+.share { display: grid; gap: 12px; }
+.share__url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem;
+}
+.share__message { resize: none; min-height: 0; line-height: 1.45; }
+.share-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.share-row .input { margin: 0; min-width: 0; }
+.share-channels { display: flex; gap: 8px; flex-wrap: wrap; }
+.share-channels .btn { flex: 1; min-width: 96px; }
+.share-sheet-btn { display: none; }
+@media (max-width: 639.9px) {
+  /* Phones: the native sheet is the main path — the row shows the usual suspects. */
+  .share-sheet-btn { display: inline-flex; }
+}
+
+/* host-link card: warn tones, no printed token */
+.warn, .danger {
+  border: 1px solid var(--warn-line); background: var(--warn-bg);
+}
+.danger .card__title, .warn .card__title { color: var(--warn-ink); }
+.host-card .eyebrow { margin: 0 0 8px; }
+.host-card__lead { margin: 0 0 14px; }
+.host-card__foot { margin: 14px 0 0; font-size: 0.85rem; color: var(--muted); }
+.host-card__foot .link-btn { padding: 0; font-size: inherit; }
+.host-card__foot a { text-decoration: underline; }
+.created-trust { margin: 18px 0 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
+.created-trust a { text-decoration: underline; }
+
+.save-inline__form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.save-inline__form .input { margin: 0; min-width: 0; }
+.save-inline__line { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 0.92rem; }
+.save-inline__line .badge { flex: none; }
+@media (max-width: 400px) {
+  .save-inline__form { grid-template-columns: 1fr; }
+}
+
+/* ---------- sign-in ---------- */
+.signin__title { font-size: 2rem; font-weight: 800; margin: 10px 0 8px; }
+.signin .page-head .muted { margin: 0 0 18px; }
+.input--pill { border-radius: 999px; padding: 13px 16px; font-size: 1.02rem; }
+.signin-form__submit { margin-top: 10px; min-height: 48px; }
+.signin-sent { padding: 6px 0; }
+.signin__or {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center;
+  margin: 18px 0; font-size: 0.82rem; color: var(--muted);
+}
+.signin__or::before, .signin__or::after { content: ''; height: 1px; background: var(--line-soft); }
+.signin__social { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.signin__social .btn svg { flex: none; }
+.signin__social--full { grid-column: 1 / -1; }
+
+/* ---------- my parties ---------- */
+.parties__head {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+  flex-wrap: wrap; margin: 6px 0 8px;
+}
+.parties__who { margin: 6px 0 0; font-size: 0.92rem; color: var(--muted); }
+.parties__who .link-btn { font-size: inherit; padding: 0; }
+.parties__foot { margin: 28px 0 0; font-size: 0.88rem; text-align: center; }
+.parties__foot a { color: inherit; }
+.party-list { padding: 0; overflow: hidden; }
+.party-row {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  padding: 14px 16px; border-top: 1px solid var(--line-soft); color: var(--ink);
+}
+.party-row:first-child { border-top: none; }
+@media (hover: hover) { .party-row--link:hover { text-decoration: none; background: var(--card-tint); } }
+.party-row--link:focus-visible { border-radius: 0; box-shadow: inset var(--focus-ring); }
+.party-row__date {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 48px; height: 48px; background: var(--paper); border: 1px solid var(--line-soft);
+  border-radius: 10px; line-height: 1.05;
+}
+.party-row__mon { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; color: var(--pop); min-height: 0.7em; }
+.party-row__date--past .party-row__mon { color: var(--muted); }
+.party-row__day { font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.party-row__text { display: flex; flex-direction: column; min-width: 0; }
+.party-row__title { font-weight: 700; overflow-wrap: anywhere; }
+.party-row__meta { font-size: 0.85rem; color: var(--muted); }
+.party-row__open { font-size: 0.85rem; color: var(--ink); text-decoration: underline; white-space: nowrap; }
+@media (max-width: 420px) {
+  .party-row .btn-sm { padding-left: 10px; padding-right: 10px; font-size: 0.82rem; }
+}
+
+/* =========================================================================
+   HOST DASHBOARD
+   ========================================================================= */
+/* host sections: an underlined tab row that scrolls sideways on narrow phones */
+.host-tabs {
+  display: flex; gap: 4px; margin: 0 0 20px; border-bottom: 1px solid var(--line);
+  overflow-x: auto; scrollbar-width: none;
+}
+.host-tabs::-webkit-scrollbar { display: none; }
+.host-tabs__tab {
+  font: inherit; font-weight: 600; color: var(--muted); background: none; border: none;
+  padding: 12px 14px; min-height: 44px; cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color var(--dur-fast) var(--ease-swift), border-color var(--dur-fast) var(--ease-swift);
+}
+@media (hover: hover) { .host-tabs__tab:hover { color: var(--ink); } }
+.host-tabs__tab--on { color: var(--ink); border-bottom-color: var(--ink); }
+.host-tabs__tab:focus-visible { border-radius: 8px 8px 0 0; }
+.host-panel[hidden] { display: none; }
+.host-panel > .host-cols + .host-cols { margin-top: 0; }
+.host-narrow { max-width: 720px; }
+
+.card__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.card__head .card__title { margin-bottom: 8px; }
+
+.badge--yes { color: var(--go); background: var(--go-soft); border-color: #cfdcca; }
+.badge--maybe { color: var(--amber-deep); background: var(--amber-soft); border-color: #ecd6a8; }
+.badge--no { color: var(--muted); }
+
+/* Add-item row: icon picker · name · quantity · Add. */
+.item-add { display: grid; grid-template-columns: 46px minmax(0, 1fr) 84px auto; gap: 8px; align-items: center; margin-top: 18px; }
+.item-add .input--qty { width: 100%; }
+.card > .item-add:first-child { margin-top: 0; }
+/* The hint below reserves its height even when hidden, so what follows needs little extra. */
+.item-add__hint + .bringrows, .item-add__hint + .muted { margin-top: 4px; }
+/* Aligned under the name input rather than the button (46px icon + 8px gap). */
+.item-add__hint { margin: 6px 0 0 54px; }
+.item-add__hint em { font-style: normal; font-weight: 600; color: var(--ink); }
+/* The optional rule, on its own line under the name. */
+.item-add__rule {
+  grid-column: 2 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  font-size: 0.86rem; color: var(--muted);
+}
+.item-add__rule .input--rule { width: 76px; padding-top: 6px; padding-bottom: 6px; }
+/* A bring-list row's inline amount edit. */
+.bringrow__qty { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bringrow__rule { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.86rem; color: var(--muted); }
+.bringrow__rule .input--rule { width: 64px; padding-top: 6px; padding-bottom: 6px; }
+.bringrow__qty .input--qty { width: 80px; }
+@media (max-width: 639.9px) {
+  /* Picker + name on row one; quantity + Add share row two. */
+  .item-add { grid-template-columns: 46px minmax(0, 1fr) auto; }
+  .item-add .input:not(.input--qty) { grid-column: 2 / -1; }
+  .item-add .input--qty { grid-column: 2; }
+  .item-add__hint { margin-left: 0; }
+}
+
+.btn-danger { background: #fff; color: var(--pop); border-color: var(--pop); }
+@media (hover: hover) { .btn-danger:not(:disabled):hover { background: var(--pop); color: #fff; } }
+.host-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.host-cols--roster { grid-template-columns: 1.2fr 0.8fr; }
+@media (max-width: 899px) { .host-cols { grid-template-columns: 1fr; } }
+@media (max-width: 639.9px) { .host-cols--tight { grid-template-columns: 1fr; } }
+
+/* roster */
+.roster { display: grid; gap: 4px; list-style: none; padding: 0; margin: 0; }
+.roster__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--line-soft);
+}
+.roster__row:last-child { border-bottom: none; }
+
+.avatar {
+  width: 36px; height: 36px; border-radius: var(--r-pill); flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.88rem;
+}
+
+/* still-needed progress bars */
+.needbar__count { font-size: 0.82rem; color: var(--muted); }
+.needbar__track { display: block; height: 8px; border-radius: var(--r-pill); background: var(--line-soft); overflow: hidden; }
+.needbar__fill { display: block; height: 100%; border-radius: var(--r-pill); background: var(--accent-mid); transition: width 0.2s ease; }
+.needbar__fill--done { background: var(--go); }
+
+/* ---------- host-grid / host-rail / host-tabbar ----------
+   Desktop: a sticky 260px rail (title, vertical tabs, actions) beside the panels.
+   Mobile: a header strip and a fixed bottom tab bar; the rail isn't rendered. */
+.host-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; }
+.host-rail { position: sticky; top: 24px; display: grid; gap: 10px; }
+.host-rail .back { margin-bottom: 8px; }
+.host-rail .eyebrow { margin: 0; }
+.host-rail__title { font-size: 1.6rem; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.host-rail__when { margin: 0 0 10px; color: var(--muted); font-size: 0.92rem; }
+.host-rail__nav { margin-bottom: 10px; }
+.host-rail__list { display: grid; gap: 2px; }
+.host-tabbar__list { display: contents; }
+.host-rail__item {
+  display: flex; justify-content: space-between; align-items: center; width: 100%;
+  padding: 10px 12px; min-height: 44px; border-radius: 10px; font: inherit; font-weight: 600;
+  color: var(--muted); background: none; border: none; cursor: pointer; text-align: left;
+  transition: background var(--dur-fast) var(--ease-swift), color var(--dur-fast) var(--ease-swift);
+}
+@media (hover: hover) { .host-rail__item:hover { color: var(--ink); } }
+.host-rail__item--on { background: var(--card); box-shadow: var(--shadow-card); color: var(--ink); }
+.host-rail__count { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+.host-main { min-width: 0; }
+.host-mobile-head, .host-tabbar { display: none; }
+/* .host-tabs__tab (above) stays: the guest board and admin share it. */
+
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
+.panel-head h2 { font-size: 1.35rem; font-weight: 800; }
+.panel-head .muted { margin: 0; font-size: 0.92rem; }
+
+/* overview: headline numbers */
+.num-row { display: flex; gap: 28px; flex-wrap: wrap; margin: 4px 0 18px; }
+.num { display: grid; }
+.num__fig { font-size: 2.4rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.num__label { color: var(--muted); font-weight: 600; font-size: 0.88rem; margin-top: 4px; }
+.num--go .num__fig { color: var(--go); }
+.num--maybe .num__fig { color: var(--amber-deep); }
+
+/* overview: composer */
+.composer { padding: 12px 14px; }
+.composer__row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
+.composer__avatar { width: 36px; height: 36px; }
+.composer__input { background: var(--card-tint); margin: 0; }
+.composer__email { margin: 0; font-size: 0.85rem; white-space: nowrap; }
+@media (max-width: 639.9px) {
+  .composer__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .composer__avatar, .composer__email { display: none; }
+}
+
+/* overview: still needed */
+.needlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.needlist__row {
+  display: grid; gap: 6px; width: 100%; padding: 10px 2px; font: inherit; color: inherit;
+  text-align: left; cursor: pointer; background: none; border: none; border-bottom: 1px solid var(--line-soft);
+}
+.needlist li:last-child .needlist__row { border-bottom: none; }
+@media (hover: hover) { .needlist__row:hover .needlist__name { text-decoration: underline; text-underline-offset: 3px; } }
+.needlist__row:focus-visible { border-radius: var(--r-ctl); }
+.needlist__top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.needlist__name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.needlist__count { font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+.needbar__track--thin { height: 6px; }
+.needlist__add { border-top: 1px solid var(--line-soft); margin-top: 8px; padding-top: 2px; }
+.needlist__add .item-add { margin-top: 10px; }
+
+/* overview: responses */
+.responses { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.responses__row {
+  display: grid; grid-template-columns: 64px auto minmax(0, 1fr); gap: 12px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--line-soft);
+}
+.responses__row:last-child { border-bottom: none; }
+.responses__row .badge { text-align: center; }
+.avatar-stack { display: flex; padding-left: 8px; min-width: 20px; }
+.avatar--sm { width: 28px; height: 28px; font-size: 0.72rem; margin-left: -8px; box-shadow: 0 0 0 2px #fff; }
+.responses__names { font-size: 0.88rem; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.responses__nudge { margin: 12px 0 0; font-size: 0.9rem; }
+@media (max-width: 899px) {
+  .responses__row { grid-template-columns: 64px auto; }
+  .responses__names { display: none; }
+}
+
+/* guests: segmented filter + roster rows + the "···" menu */
+.segfilter {
+  display: inline-flex; background: var(--line-soft); border-radius: 999px; padding: 3px; margin: 0 0 16px;
+}
+.segfilter__opt {
+  font: inherit; font-weight: 600; font-size: 0.88rem; color: var(--muted); background: none; border: none;
+  padding: 7px 14px; min-height: 36px; border-radius: 999px; cursor: pointer;
+}
+.segfilter__opt--on { background: #fff; color: var(--ink); box-shadow: var(--shadow-card); }
+.guestrows { list-style: none; margin: 0; padding: 0; }
+.guestrow {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--line-soft);
+}
+.guestrow:last-child { border-bottom: none; }
+.guestrow__text { display: grid; min-width: 0; }
+.guestrow__name { font-weight: 700; }
+.guestrow__sub { font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guestrows__empty { padding: 6px 0; }
+.menu { position: relative; }
+.menu__btn {
+  width: 36px; height: 36px; padding: 0; border: 0; background: none; font: inherit;
+  border-radius: 999px; display: flex; align-items: center;
+  justify-content: center; cursor: pointer; font-weight: 800; letter-spacing: 0.05em; color: var(--muted);
+}
+.menu__btn[aria-expanded='true'] { background: var(--paper); color: var(--ink); }
+@media (hover: hover) { .menu__btn:hover { background: var(--paper); color: var(--ink); } }
+.menu__list {
+  position: absolute; right: 0; top: 40px; z-index: 20; min-width: 200px; display: grid; padding: 6px;
+  /* Opening scrolls the list into view; this keeps it clear of the mobile tab bar. */
+  scroll-margin-bottom: calc(var(--fixed-bar-clear, 0px) + 8px);
+  background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; box-shadow: var(--shadow-pop);
+}
+/* No room below (the last rows, with the tab bar or a toast over the bottom of
+   the screen): it opens upwards instead (RowMenu measures). */
+.menu__list--up { top: auto; bottom: 40px; }
+.menu__item {
+  font: inherit; font-size: 0.9rem; font-weight: 600; text-align: left; background: none; border: none;
+  padding: 9px 10px; border-radius: 8px; cursor: pointer; color: var(--ink); min-height: 40px;
+}
+@media (hover: hover) { .menu__item:hover { background: var(--paper); } }
+.menu__item:disabled { opacity: 0.5; cursor: not-allowed; }
+.menu__item--danger { color: var(--pop); }
+
+/* bring-list rows */
+.bringrows { list-style: none; margin: 14px 0 0; padding: 0; }
+.bringrow {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 6px 10px; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--line-soft);
+}
+.bringrow:last-child { border-bottom: none; }
+.bringrow__name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.bringrow__right { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.bringrow__done { font-size: 0.82rem; font-weight: 700; color: var(--go); }
+.bringrow__bar { grid-column: 2 / -1; }
+.bringrow__who { grid-column: 2 / -1; font-size: 0.84rem; color: var(--muted); }
+
+/* settings */
+.privacy-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 12px 0; border-top: 1px solid var(--line-soft);
+}
+.privacy-row:first-of-type { border-top: none; padding-top: 0; }
+.privacy-row__label { display: block; font-weight: 700; }
+.privacy-row__sub { display: block; font-size: 0.85rem; color: var(--muted); }
+.privacy-row--account { display: grid; gap: 8px; }
+.host-again {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.host-again .card__title { margin-bottom: 4px; }
+.host-again p { margin: 0; }
+/* "Your turn next" on the old party's Overview: pass it on, the group-chat message,
+   and the next party its page links to. */
+.passon .card__title { margin-bottom: 4px; }
+.passon__lead { margin: 0 0 12px; }
+.passon__off { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.passon__off .passon__lead { margin: 0; flex: 1 1 18rem; }
+.passon__stop { margin-top: 12px; }
+.passon__next { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.passon__next p { margin: 0 0 6px; }
+/* Food needs on the Guests panel: who ticked what, and "Add to list". Host-only. */
+.foodneeds .card__title { margin-bottom: 4px; }
+.foodneeds__hint { margin: 0 0 8px; }
+.foodneeds__list { list-style: none; margin: 0; padding: 0; }
+.foodneeds__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 0; border-top: 1px solid var(--line);
+}
+.foodneeds__row:first-child { border-top: none; }
+.foodneeds__text { display: flex; flex-direction: column; min-width: 0; }
+.foodneeds__label { font-weight: 600; }
+.foodneeds__names { font-size: 0.84rem; color: var(--muted); overflow-wrap: anywhere; }
+.foodneeds__on { flex: none; font-size: 0.88rem; font-weight: 700; color: var(--go); }
+/* "Find the date" at the top of Overview: the tally, pick, and "It's on!". */
+.datevote-host .card__title { margin-bottom: 4px; }
+.datevote-host__lead { margin: 0 0 12px; }
+.datevote-host__list { list-style: none; margin: 0; padding: 0; }
+.datevote-host__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.datevote-host__row:first-child { border-top: none; }
+.datevote-host__main { display: flex; flex-direction: column; min-width: 0; flex: 1 1 14rem; }
+.datevote-host__when { font-weight: 700; }
+.datevote-host__count { font-size: 0.88rem; }
+.datevote-host__names { font-size: 0.84rem; color: var(--muted); overflow-wrap: anywhere; }
+.datevote-host__actions { display: flex; align-items: center; gap: 12px; flex: none; }
+.datevote-host__add { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.datevote-host__add .label { flex: 1 1 14rem; margin: 0; }
+.datevote-host__reopen { margin-top: 12px; }
+.datevote-host__voters { margin-top: 16px; }
+.datevote-host__subtitle { font-size: 0.88rem; font-weight: 600; margin: 0 0 2px; }
+/* "Have we got enough?": the proposal under the stat tiles. */
+.enough { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.enough .card__title { margin-bottom: 4px; }
+.enough p { margin: 0; }
+.enough__summary { font-weight: 600; overflow-wrap: anywhere; }
+.enough .hint { margin-top: 4px; }
+.enough__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.switch {
+  flex: none; width: 44px; height: 26px; border-radius: 999px; border: none; cursor: pointer; padding: 0;
+  background: var(--line-ui); position: relative; transition: background var(--dur-fast) var(--ease-swift);
+}
+.switch[aria-checked='true'] { background: var(--go); }
+.switch:disabled { opacity: 0.6; cursor: not-allowed; }
+.icon-pick__trigger[aria-disabled='true'] { opacity: 0.6; cursor: not-allowed; }
+.switch__knob {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform var(--dur-fast) var(--ease-swift);
+}
+.switch[aria-checked='true'] .switch__knob { transform: translateX(18px); }
+.cover-edit { position: relative; margin: 0; }
+.cover-edit__img { height: 160px; margin: 0; }
+.cover-edit__img--empty { background: linear-gradient(135deg, #1f120c, #4a2e1f); }
+.cover-edit__pills { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.cover-edit__pill { background: rgba(255, 255, 255, 0.92); border-color: transparent; cursor: pointer; }
+@media (hover: hover) { .cover-edit__pill:hover { background: #fff; } }
+.cover-edit__pill:focus-within { box-shadow: var(--focus-ring); }
+.qr-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.qr-row__thumb { width: 72px; height: 72px; border-radius: 8px; border: 1px solid var(--line-soft); display: block; }
+.qr-row__thumb--loading { background: var(--line-soft); }
+.qr-row__copy { margin: 0; font-size: 0.9rem; color: var(--muted); }
+/* The full poster must stay in the DOM for printing — hidden on screen, not display:none. */
+.qr-row__hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media print { .qr-row__hidden { position: static; width: auto; height: auto; overflow: visible; clip: auto; } }
+.link-btn--pop { color: var(--pop); }
+
+/* mobile: header strip, bottom tab bar, settings accordion */
+@media (max-width: 899px) {
+  .host-grid { grid-template-columns: 1fr; gap: 0; }
+  /* The tab bar is ~58px tall at default text size; 4rem leaves a little slack and
+     grows with the reader's text size, as the bar's labels do. */
+  body:has(.host-tabbar) { --fixed-bar-clear: calc(4rem + env(safe-area-inset-bottom)); }
+  /* The same clearance as scroll padding, so a control reached by Tab (or a
+     find-in-page hit) scrolls clear of the bar. Restated, not var(): html can't
+     read a custom property set on body. */
+  html:has(.host-tabbar) { scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  .host-rail, .needlist__add { display: none; }
+  .host-mobile-head {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; margin: 0 0 16px;
+  }
+  .host-mobile-head__title { grid-column: 1 / -1; }
+  .host-mobile-head__title .eyebrow { margin: 6px 0 2px; }
+  .host-mobile-head__title h1 { font-size: 1.6rem; font-weight: 800; overflow-wrap: anywhere; }
+  .host-mobile-head__title .muted { margin: 2px 0 0; font-size: 0.9rem; }
+  .host-tabbar {
+    position: fixed; inset: auto 0 0 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 8px 0 calc(4px + env(safe-area-inset-bottom));
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    background: rgba(242, 237, 231, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line-soft);
+  }
+  .host-tabbar__item {
+    display: grid; justify-items: center; gap: 2px; font: inherit; font-size: 0.75rem; font-weight: 700;
+    color: var(--muted); background: none; border: none; min-height: 44px; padding: 2px 0; cursor: pointer;
+  }
+  /* The label stays espresso: the bar is translucent, and over the dark cover band
+     amber text drops below 4.5:1. The icon only needs 3:1, which amber holds. */
+  .host-tabbar__item--on { color: var(--ink); }
+  .host-tabbar__item--on .host-tabbar__item__icon { color: var(--accent-ink); }
+  .host-tabbar__item__icon { display: flex; }
+  .host-tabbar__item__icon svg { width: 22px; height: 22px; }
+  .host-tabbar__item:focus-visible { border-radius: 10px; }
+  .num-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .num__fig { font-size: 1.9rem; }
+  .num__label { font-size: 0.78rem; }
+  .setlist { padding: 0 16px; }
+  .setrow { border-top: 1px solid var(--line-soft); }
+  .setrow:first-child { border-top: none; }
+  .setrow__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .setrow__toggle, .setrow__static {
+    display: flex; align-items: center; justify-content: space-between; flex: 1; min-height: 52px;
+    padding: 12px 0; font: inherit; font-weight: 700; color: var(--ink); background: none; border: none;
+    text-align: left; cursor: pointer;
+  }
+  .setrow__link { color: var(--ink); }
+  .setrow__hint { margin: -6px 0 14px; }
+  .setrow__chev { width: 18px; height: 18px; color: var(--muted); transition: transform var(--dur-fast) var(--ease-swift); }
+  .setrow--open .setrow__chev { transform: rotate(90deg); }
+  .setrow__body { padding: 0 0 16px; }
+  .setlist__foot { display: grid; gap: 14px; margin-top: 16px; justify-items: start; }
+  .setlist__foot .install--note { width: 100%; margin: 0; }
+  .setlist__foot .card { width: 100%; margin: 0; }
+}
+@media (max-width: 639.9px) {
+  .qr-row { grid-template-columns: 72px minmax(0, 1fr); }
+  .qr-row .btn { grid-column: 2; justify-self: start; }
+  /* The count + remove link sit under the name: beside it they squeeze the
+     name column until words break mid-letter. */
+  .bringrow { grid-template-columns: 36px minmax(0, 1fr); }
+  .bringrow__right { grid-column: 2; justify-content: space-between; white-space: normal; }
+}
+
+/* ---------- recap (post-party) ----------
+   Reuses .guest-grid: invite card + espresso CTA on the left, the board on the right. */
+.invite__media--recap { aspect-ratio: 16 / 9; }
+.invite__media--recap img { filter: saturate(0.9); }
+.recap__line { margin: 0; color: var(--muted); }
+.recap__line strong { color: var(--ink); }
+.recap__wrap { color: var(--go); font-weight: 700; }
+.recap__add .input { margin-bottom: 10px; }
+.recap__add-hint { margin: -6px 0 12px; }
+.recap__add .photo-add { border-top: none; padding-top: 0; }
+.recap-next {
+  background: var(--ink); color: #fff; border-radius: 14px; padding: 18px; margin-top: 14px;
+}
+.recap-next__eyebrow {
+  margin: 0 0 6px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: #e8c9a3;
+}
+.recap-next__copy { margin: 0 0 14px; color: rgba(255, 255, 255, 0.85); }
+.recap__share { margin-top: 10px; }
+/* "Your turn next": the party that carries this one on, under the recap's invite card. */
+.guest-grid__invite > .recap-nextparty { margin: 14px 0 0; }
+.recap-nextparty__what { margin: 0 0 12px; }
+.recap__board > .card { margin: 0 0 14px; }
+.recap__board > .card:last-child { margin-bottom: 0; }
+.recap__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 14px; }
+.recap__pair .card { margin: 0; }
+.recap__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.recap__items li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.recap__item-icon { display: flex; }
+.recap__item-icon svg { width: 22px; height: 22px; }
+.recap__item-name { font-weight: 600; }
+.recap__item-who { font-size: 0.84rem; color: var(--muted); text-align: right; }
+.recap__songs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+/* .photo-grid.photo-grid--recap so these beat .photo-grid's auto-fill columns, which come later in the file. */
+.photo-grid.photo-grid--recap { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 0; }
+.photo-grid.photo-grid--recap .photo-grid__item:first-child { grid-column: span 2; grid-row: span 2; }
+@media (max-width: 899px) {
+  .recap__pair { grid-template-columns: 1fr; }
+  .recap__board > .card, .recap__pair { margin: 12px 14px 0; }
+  /* Mobile keeps the sticky CTA (page-level); the espresso card is desktop-only. */
+  .guest-grid__invite > .recap-next { display: none; }
+  .guest-grid__invite > .recap__share { width: calc(100% - 28px); margin: 10px 14px 0; }
+  .guest-grid__invite > .recap-nextparty { margin: 12px 14px 0; }
+  .guest-grid__invite > .copy-status--failed { margin: 8px 14px 0; }
+  .photo-grid.photo-grid--recap { grid-template-columns: repeat(2, 1fr); }
+  .photo-grid.photo-grid--recap .photo-grid__item:first-child { grid-column: auto; grid-row: auto; }
+}
+
+/* ---------- bring-list icon picker (host only) ----------
+   A 46px trigger in the add row, 36px on a saved row. Desktop opens a popover,
+   mobile a bottom sheet — IconPicker picks the variant in JS, because the sheet
+   prints a label under every cell. No portal: the host panels don't clip, and
+   the sheet is a modal <dialog> in the top layer. A busy trigger is
+   aria-disabled (it may hold focus), so hover and press skip it. */
+.icon-pick { position: relative; flex: none; }
+.icon-pick__trigger {
+  padding: 0; cursor: pointer; border: 1px solid transparent;
+  transition: box-shadow var(--dur-fast) var(--ease-swift);
+}
+.icon-pick__trigger[aria-expanded='true'] { box-shadow: 0 0 0 2px var(--accent-ink); }
+@media (hover: hover) {
+  .icon-pick__trigger:not([aria-disabled='true']):hover { box-shadow: 0 0 0 2px var(--accent-ink); }
+}
+/* Keyboard focus keeps the focus ring while hovered or open (the hover ring would
+   otherwise win), with the trigger's own radius rather than the global 6px. */
+.icon-pick__trigger:focus-visible { border-radius: 10px; box-shadow: var(--focus-ring); }
+.icon-pick__pop {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
+  padding: 8px;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 28px -12px rgba(36, 20, 13, 0.35);
+}
+.icon-pick__grid { display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; }
+.icon-pick__cell {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; cursor: pointer;
+  background: none; border: none; border-radius: 8px; color: var(--ink);
+}
+.icon-pick__cell:focus-visible { border-radius: 8px; }
+@media (hover: hover) { .icon-pick__cell:hover { background: var(--card-tint); } }
+.icon-pick__cell[aria-selected='true'] { background: #f1ebe2; box-shadow: inset 0 0 0 1px var(--ink); }
+/* The mobile sheet's <dialog>: a bare full-screen layer holding the scrim and
+   the sheet (the UA's box, margin and size caps undone; inset stretches it, the
+   same in and out of the top layer). It's displayed whenever it's mounted —
+   every display rule here is qualified by [data-state], never bare — because
+   it keeps painting after close() takes it out of the top layer (and out of
+   [open]) while the spring carries the sheet away; the z-index only matters
+   then. ::backdrop stays clear: the scrim is a child, faded by the spring. */
+.icon-pick__dialog {
+  position: fixed; inset: 0; z-index: 30; width: auto; height: auto; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: none; background: transparent; color: inherit; overflow: hidden;
+}
+.icon-pick__dialog[data-state] { display: block; }
+.icon-pick__dialog:modal { overscroll-behavior: contain; }
+/* While the sheet is modal the page under it stays put. overscroll-behavior
+   alone doesn't do it everywhere: a sheet that fits isn't a scroller, and
+   Safari then chains a swipe on it to the page. CSS only, no JS lock to
+   balance: it lets go the moment close() takes the dialog out of :modal, so
+   the page scrolls again while the sheet slides away. */
+html:has(.icon-pick__dialog:modal) { overflow: hidden; }
+.icon-pick__dialog::backdrop { background: transparent; }
+.icon-pick__scrim { position: absolute; inset: 0; background: rgba(31, 18, 12, 0.4); }
+.icon-pick__pop--sheet {
+  position: absolute; inset: auto 0 0 0;
+  border-radius: 16px 16px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  /* At 200% text the grid outgrows a phone: the sheet scrolls, and its
+     overscroll stays in the sheet. */
+  max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+}
+.icon-pick__pop--sheet .icon-pick__grid {
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; touch-action: pan-y;
+}
+.icon-pick__sheet-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+/* The sheet is moved by IconPicker's spring (transform + the scrim's opacity).
+   The grabber and title row are its handle: touch-action: none, or iOS takes
+   the drag as a page scroll and cancels the pointer. */
+.icon-pick__pop--sheet { will-change: transform; }
+.icon-pick__scrim { will-change: opacity; touch-action: none; }
+/* Leaving: the page under it takes taps again at once, not after the spring settles. */
+.icon-pick__dialog[data-state='closing'] { pointer-events: none; }
+.icon-pick__drag { touch-action: none; cursor: grab; margin: -14px -16px 0; padding: 8px 16px 0; }
+/* At 200% text the sheet scrolls; the grabber and Done stay in view. */
+.icon-pick__pop--sheet .icon-pick__drag { position: sticky; top: 0; z-index: 1; background: #fff; }
+.icon-pick__grabber {
+  display: block; width: 36px; height: 5px; border-radius: 999px; background: var(--line); margin: 0 auto 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-pick__pop--sheet, .icon-pick__scrim { animation: toast-fade-in var(--dur-med) var(--ease-out) both; }
+}
+.icon-pick__sheet-title { font-size: 0.95rem; font-weight: 700; }
+.icon-pick__sheet-cur { margin-inline-start: auto; font-size: 0.85rem; color: var(--muted); }
+/* Done: a 44px target that doesn't push the header taller or wider. */
+.icon-pick__done { padding: 12px 8px; margin: -12px -8px; font-weight: 600; }
+.icon-pick__pop--sheet .icon-pick__cell { display: flex; flex-direction: column; gap: 2px; width: auto; height: 56px; }
+.icon-pick__cell-label {
+  max-width: 100%; font-size: 0.68rem; font-weight: 600; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.section-label {
+  font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--micro); margin: 18px 0 8px;
+}
+
+/* cover upload preview */
+.cover-preview {
+  width: 100%; height: 150px; object-fit: cover; border-radius: 12px;
+  border: 1px solid var(--line-soft); display: block; margin-bottom: 12px;
+}
+
+/* ==========================================================================
+   Viral-growth surfaces: recap, photo wall, QR poster
+   ========================================================================== */
+
+/* Recap lists (who came / who brought what / playlist) */
+/* Photo wall */
+.photo-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.photo-grid__item { position: relative; margin: 0; }
+.photo-add { border-top: 1px solid var(--line-soft); padding-top: 4px; }
+.photo-grid__item img {
+  width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px;
+  border: 1px solid var(--line-soft); display: block;
+}
+.photo-grid__item figcaption {
+  position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px);
+  font-size: 0.7rem; font-weight: 700; color: #fff; padding: 2px 7px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.photo-grid__del {
+  position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border: none;
+  border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 1rem;
+  line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.photo-grid__del[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) { .photo-grid__del:not([aria-disabled='true']):hover { background: rgba(0, 0, 0, 0.8); } }
+/* Report flag on other people's photos: same chip, quieter until hovered. */
+.photo-grid__report { font-size: 0.75rem; text-decoration: none; opacity: 0.7; }
+.photo-grid__report:focus-visible { opacity: 1; }
+@media (hover: hover) { .photo-grid__report:hover { opacity: 1; } }
+/* The photo being reported (report page) and in the admin queue. */
+.report-photo {
+  display: block; width: 100%; max-width: 220px; aspect-ratio: 1 / 1; object-fit: cover;
+  border-radius: 12px; border: 1px solid var(--line-soft); margin: 0 0 14px;
+}
+
+/* QR invite poster */
+.qr { display: grid; gap: 12px; }
+.qr-poster {
+  text-align: center; padding: 28px 22px; border: 1px solid var(--line);
+  border-radius: var(--r-card); background: #fff;
+}
+.qr-poster__eyebrow {
+  text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem; font-weight: 800;
+  color: var(--accent-ink); margin: 0 0 6px;
+}
+.qr-poster__title { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 16px; }
+.qr-poster__code {
+  width: 260px; max-width: 70%; height: auto; margin: 0 auto; display: block; border-radius: 8px;
+}
+.qr-poster__code--loading {
+  width: 260px; height: 260px; background: var(--line-soft); border-radius: 8px;
+}
+.qr-poster__scan { margin: 16px 0 4px; font-weight: 700; color: var(--ink); }
+.qr-poster__url { margin: 0; font-size: 0.82rem; color: var(--muted); word-break: break-all; }
+
+/* Print: only the poster prints, sized for A5. */
+@media print {
+  body * { visibility: hidden; }
+  .qr-poster, .qr-poster * { visibility: visible; }
+  .qr-poster {
+    position: fixed; inset: 0; margin: auto; width: 148mm; height: 210mm; border: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .qr-poster__code { width: 90mm; }
+  @page { size: A5; margin: 0; }
+}
+
+/* Host photo moderation grid (host dashboard). */
+.host-photos {
+  list-style: none; margin: 12px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px;
+}
+.host-photos__item { position: relative; }
+.host-photos__item img {
+  width: 100%; aspect-ratio: 1; object-fit: cover;
+  border-radius: var(--r-sm, 8px); border: 1px solid var(--line); display: block;
+}
+.host-photos__by {
+  display: block; font-size: 0.72rem; color: var(--muted);
+  margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.host-photos__x {
+  position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+  border-radius: 50%; border: none; cursor: pointer; line-height: 1;
+  background: rgba(0, 0, 0, 0.62); color: #fff; font-size: 15px;
+}
+.host-photos__x:disabled, .host-photos__x[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.host-photos__ban {
+  display: block; min-height: 0; padding: 2px 0; margin: 0; border: none; background: none;
+  cursor: pointer; font: inherit; font-size: 0.72rem; color: var(--pop);
+  white-space: nowrap; text-align: left;
+}
+.host-photos__ban:disabled, .host-photos__ban[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+
+/* Long-form legal / prose pages (/privacy, /terms). */
+.prose { max-width: 62ch; color: var(--ink); line-height: 1.65; }
+.prose h2 { font-size: 1.08rem; margin: 28px 0 8px; }
+.prose p, .prose ul { margin: 0 0 14px; }
+.prose ul { padding-left: 20px; }
+.prose li { margin-bottom: 6px; }
+.prose a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Site-wide footer (root layout) — the only route to the legal pages from a
+   party page, which is where photos and email addresses are actually collected.
+   Already hidden when printing a poster by the `body * { visibility: hidden }`
+   print rule above, so it needs no print rule of its own. */
+/* --fixed-bar-clear is set by whichever fixed bottom bar the page shows, so the
+   footer's own links can scroll clear of it. */
+.site-footer {
+  margin-top: 48px; padding: 24px 20px calc(32px + var(--fixed-bar-clear, 0px));
+  padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right));
+  border-top: 1px solid var(--line);
+  text-align: center; font-size: 0.86rem; color: var(--muted);
+}
+.site-footer nav {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 2px;
+}
+/* 44px tall rows, so each link is a full-size tap target on a phone. */
+.site-footer nav a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+.site-footer p { margin: 2px 0 0; }
+/* A phone wraps the links over two rows, where a dot would be left hanging at a
+   row's end: there, space separates them instead. */
+@media (max-width: 640px) {
+  .site-footer nav { column-gap: 12px; }
+  .site-footer nav > span { display: none; }
+}
+
+/* =========================================================================
+   GUEST PAGE — MOBILE (< 900px)
+   One column. The shell loses its side padding entirely; every block carries
+   its own 14px margins so the cover can be truly full-bleed. Placed at the end
+   of the file on purpose: several overrides match specificity with desktop
+   rules and must win source order.
+   ========================================================================= */
+@media (max-width: 899px) {
+  main.guest.shell--wide {
+    max-width: 560px; padding: 0;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  /* The one-line "make yours" bar is ~72px tall at default text size; 5rem leaves a
+     little slack and grows with the reader's text size. */
+  body:has(.sticky-cta--mobile) { --fixed-bar-clear: calc(5rem + env(safe-area-inset-bottom)); }
+  html:has(.sticky-cta--mobile) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .guest-grid { grid-template-columns: 1fr; gap: 0; }
+  .guest-grid__invite { position: static; }
+
+  /* The invite card dissolves: the cover goes full-bleed, and body + RSVP
+     float over it as one card pulled up 28px. */
+  .guest-grid .invite {
+    background: none; border: none; box-shadow: none;
+    border-radius: 0; overflow: visible;
+  }
+  .guest-grid .invite__media { height: 230px; aspect-ratio: auto; max-height: none; }
+  .guest-grid .invite__media--plain { height: 150px; }
+  /* The tile sits inside the band's visible part — the desktop overlap would be
+     buried by the pulled-up card — lined up with the card's text. On a plain band
+     it's centred in the 150 − 28px left above the card (28px = the card's pull-up),
+     by its own height, so the dated (~66px) and icon (60px) tiles both centre and
+     still do at larger text sizes; on a photo, 16px above the card. */
+  .guest-grid .invite__date { left: 32px; bottom: 44px; }
+  .guest-grid .invite__media--plain .invite__date {
+    top: calc((150px - 28px) / 2); bottom: auto; transform: translateY(-50%);
+  }
+  .guest-grid .invite__body {
+    position: relative; margin: -28px 14px 0; padding: 18px;
+    background: var(--card); border: 1px solid var(--line-soft); border-bottom: none;
+    border-radius: 16px 16px 0 0; box-shadow: var(--shadow-raised);
+  }
+  .guest-grid .invite__title { font-size: 1.75rem; }
+  .guest-grid .invite__rsvp {
+    margin: 0 14px; padding: 14px 18px 18px;
+    border: 1px solid var(--line-soft); border-radius: 0 0 16px 16px;
+    box-shadow: var(--shadow-raised);
+  }
+  .invite-actions { margin: 12px 14px 0; }
+  .invite-actions .btn { padding-inline: 10px; font-size: 0.94rem; white-space: nowrap; }
+  .invite-actions__hint { margin: 8px 14px 0; }
+
+  .guest-grid .seg { gap: 6px; }
+  /* Stepper + reminder collapse to one line, revealed on demand. */
+  .rsvp-row--mobile { display: block; font-size: 0.84rem; }
+  .rsvp-row--mobile .link-btn { font-size: 0.84rem; }
+  .rsvp-row__reveal {
+    margin-top: 10px; display: flex; align-items: center;
+    justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* Board-column blocks carry the side margins the shell no longer provides. */
+  .guest-grid__board > .host-updates,
+  .guest-grid__board > .board,
+  .guest-grid__board > .report-link { margin: 12px 14px 0; }
+  /* The make-yours card is desktop-only; mobile keeps the sticky CTA. */
+  .guest-grid__board > .peak-card { display: none; }
+
+  /* All three tabs must fit at 375px; the row still scrolls below that. */
+  .board__tabs { gap: 0; padding: 4px 8px 0; }
+  .board__tabs .host-tabs__tab { flex: 1 0 auto; padding: 12px 8px; font-size: 0.92rem; }
+
+  /* Bring-list rows: 36px tile, the status line drops under the claimants
+     line, the action stays right. */
+  .item__row { grid-template-columns: 36px minmax(0, 1fr) 8.5rem; gap: 6px 12px; }
+  .item__icon svg { width: 20px; height: 20px; }
+  .item__icon { grid-row: 1; grid-column: 1; }
+  .item__text { grid-row: 1; grid-column: 2; }
+  .item__status { grid-row: 2; grid-column: 2; text-align: left; }
+  .item__act { grid-row: 1; grid-column: 3; }
+  .item-edit { padding-left: 66px; }
+  .btn-claim { padding-inline: 14px; }
+}
+
+/* Below 360px the three board tabs only fit with tighter padding. */
+@media (max-width: 359.9px) {
+  .board__tabs .host-tabs__tab { padding-inline: 6px; font-size: 0.88rem; }
+}
+
+/* The sticky create CTA is the mobile stand-in for the desktop peak card. */
+@media (min-width: 900px) {
+  .sticky-cta--mobile { display: none; }
+}
+
+/* ---------- popovers grow out of what opened them ----------
+   The row menu from its top-right "···", the share popover from the button
+   above it, the desktop icon picker from its trigger at the top left. */
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
+@media (prefers-reduced-motion: no-preference) {
+  .menu__list { transform-origin: top right; animation: pop-in var(--dur-fast) var(--ease-out) both; }
+  .menu__list--up { transform-origin: bottom right; }
+  .share-pop { transform-origin: top center; animation: pop-in var(--dur-fast) var(--ease-out) both; }
+  .icon-pick__pop:not(.icon-pick__pop--sheet) {
+    transform-origin: top left; animation: pop-in var(--dur-fast) var(--ease-out) both;
+  }
+}
+
+/* ---------- host toast (Toast.tsx) ----------
+   Pinned above the bottom edge — and above the mobile tab bar, via the same
+   --fixed-bar-clear the footer uses — so feedback is visible wherever the host
+   has scrolled. It rises in from below and leaves the way it came. */
+.toast-stack {
+  position: fixed; left: 0; right: 0; z-index: 29; pointer-events: none;
+  bottom: calc(var(--fixed-bar-clear, env(safe-area-inset-bottom, 0px)) + 12px);
+  display: grid; justify-items: center; gap: 8px; padding: 0 16px;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+/* The visible "Notifications" region holds the two slots (the announcements are
+   separate, visually hidden live regions). */
+.toast-regions { width: 100%; display: grid; justify-items: center; gap: 8px; }
+.toast-region { width: 100%; display: grid; justify-items: center; }
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 8px;
+  width: 100%; max-width: 420px; padding: 8px 8px 8px 16px; min-height: 52px;
+  border-radius: 14px; background: var(--ink); color: #fff; box-shadow: var(--shadow-pop);
+  font-size: 0.92rem; font-weight: 600;
+}
+.toast--error { background: var(--pop); }
+.toast__text { flex: 1; min-width: 0; padding: 6px 0; }
+.toast__action {
+  flex: none; font: inherit; font-weight: 800; color: var(--accent-tint); background: none; border: 0;
+  padding: 8px 10px; min-height: 36px; border-radius: 8px; cursor: pointer;
+}
+.toast__close {
+  flex: none; font: inherit; font-size: 1.15rem; line-height: 1; color: rgba(255, 255, 255, 0.85);
+  background: none; border: 0; width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
+}
+.toast__action, .toast__close { transition: opacity var(--dur-fast) var(--ease-swift); }
+.toast__action:active, .toast__close:active { opacity: 0.6; transition-duration: 0s; }
+.toast :focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 0 4.5px #fff; }
+@keyframes toast-fade-in { from { opacity: 0; } }
+@keyframes toast-fade-out { to { opacity: 0; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(16px); } }
+.toast[data-state='shown'] { animation: toast-fade-in var(--dur-med) var(--ease-out) both; }
+.toast[data-state='leaving'] { animation: toast-fade-out var(--dur-fast) var(--ease-swift) both; }
+@media (prefers-reduced-motion: no-preference) {
+  .toast[data-state='shown'] { animation-name: toast-in; }
+  .toast[data-state='leaving'] { animation-name: toast-out; }
+}
+@media print { .toast-stack { display: none; } }
+
+/* =========================================================================
+   PRESS STATES
+   Feedback lands on touch-down and is instant: each :active rule sets
+   transition-duration: 0s, and the control's base transition (re-stated here
+   so it covers transform/filter/opacity) eases the release. Last in the file
+   so a press beats any hover rule of the same specificity.
+   Tier A — solid controls: scale (motion-guarded) + a tint that always applies.
+   Tier B — wide rows, tabs and menu items: a background tint, never a scale.
+   Tier C — text-like controls: opacity.
+   ========================================================================= */
+.seg__opt, .stepper__btn, .chip span, .tile__face, .icon-pick__cell, .icon-pick__trigger,
+.photo-grid__del, .host-photos__x {
+  transition: background var(--dur-fast) var(--ease-swift), color var(--dur-fast) var(--ease-swift),
+    border-color var(--dur-fast) var(--ease-swift), box-shadow var(--dur-fast) var(--ease-swift),
+    transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-swift);
+}
+.btn:not(:disabled):active,
+.seg__opt:not(:disabled):active,
+.stepper__btn:not(:disabled):not([aria-disabled='true']):active,
+.chip:active span,
+.tile:active .tile__face,
+.icon-pick__cell:active,
+.icon-pick__trigger:not([aria-disabled='true']):active,
+.photo-grid__del:not([aria-disabled='true']):active,
+.host-photos__x:not(:disabled):not([aria-disabled='true']):active {
+  filter: brightness(0.94);
+  transition-duration: 0s;
+}
+/* Dark fills can't darken visibly; they lighten instead. */
+.btn-primary:not(:disabled):active,
+.seg__opt--on:not(:disabled):active,
+.chip:active input:checked + span {
+  filter: brightness(1.45);
+  transition-duration: 0s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn:not(:disabled):active,
+  .seg__opt:not(:disabled):active,
+  .stepper__btn:not(:disabled):not([aria-disabled='true']):active,
+  .chip:active span,
+  .tile:active .tile__face,
+  .icon-pick__cell:active,
+  .icon-pick__trigger:not([aria-disabled='true']):active,
+  .photo-grid__del:not([aria-disabled='true']):active,
+  .host-photos__x:not(:disabled):not([aria-disabled='true']):active {
+    transform: scale(var(--press-scale));
+    transition-duration: 0s;
+  }
+  /* A full-width button scaled 3% loses ~17px a side; it only needs a hint. */
+  .btn-block:not(:disabled):active { transform: scale(0.985); transition-duration: 0s; }
+}
+
+.host-tabs__tab, .host-rail__item, .menu__item, .menu__btn, .needlist__row, .party-row--link, .step, .mock__claim, .mock__rsvp-opt,
+.segfilter__opt, .setrow__toggle, .setrow__static {
+  transition: background var(--dur-fast) var(--ease-swift), color var(--dur-fast) var(--ease-swift),
+    border-color var(--dur-fast) var(--ease-swift), box-shadow var(--dur-fast) var(--ease-swift);
+}
+.host-tabs__tab:active,
+.host-rail__item:active,
+.menu__item:not(:disabled):active,
+.menu__btn:active,
+.needlist__row:active,
+.party-row--link:active,
+.step:active,
+.mock__claim:active,
+.mock__rsvp-opt:active,
+.segfilter__opt:active,
+.setrow__toggle:active,
+.setrow__static:active,
+.rsvp-food__opt:active {
+  background: var(--press);
+  transition-duration: 0s;
+}
+/* A date to vote on: a wide toggle, so a tint (darker on white, lighter on the
+   ticked dark fill), never a scale; a passed date that can't be ticked doesn't respond. */
+.datevote__opt:not([aria-disabled='true']):active {
+  filter: brightness(0.94);
+  transition-duration: 0s;
+}
+.datevote__opt--on:not([aria-disabled='true']):active {
+  filter: brightness(1.45);
+  transition-duration: 0s;
+}
+
+.link-btn, .install__x, .host-photos__ban, summary, .back, .cal-link, .hero__more, .nav__cta,
+.nav__button, .host-tabbar__item, .apps__badge {
+  transition: opacity var(--dur-fast) var(--ease-swift), color var(--dur-fast) var(--ease-swift),
+    background var(--dur-fast) var(--ease-swift), border-color var(--dur-fast) var(--ease-swift);
+}
+.link-btn:not(:disabled):not([aria-disabled='true']):active,
+.install__x:active,
+.host-photos__ban:not(:disabled):not([aria-disabled='true']):active,
+summary:not(.menu__btn):active,
+.back:active,
+.cal-link:active,
+.hero__more:active,
+.nav__cta:active,
+.nav__button:active,
+.host-tabbar__item:active,
+.apps__badge:active {
+  opacity: 0.6;
+  transition-duration: 0s;
+}
+
+/* The switch doesn't shrink: its knob stretches toward the side it will travel to. */
+.switch__knob {
+  transition: transform var(--dur-fast) var(--ease-swift), width var(--dur-fast) var(--ease-swift);
+}
+.switch:not(:disabled):active .switch__knob { width: 24px; transition-duration: 0s; }
+.switch[aria-checked='true']:not(:disabled):active .switch__knob { transform: translateX(14px); }
+
+/* An aria-disabled button (busy, but keeping focus) doesn't respond to a press,
+   as a disabled one wouldn't. Same specificity as the .btn presses above, so
+   source order lets it win. */
+.btn[aria-disabled='true']:active { filter: none; transform: none; }
+
+/* =========================================================================
+   ACCESSIBILITY SETTINGS
+   Increase Contrast (prefers-contrast: more — iOS and macOS report it) turns
+   the translucent bars solid with a defined edge and darkens hairlines.
+   Reduce Transparency (Chromium only today) drops every blur.
+   ========================================================================= */
+@media (prefers-contrast: more) {
+  :root {
+    --line: #a8998a;
+    --line-soft: #c8bcae;
+    --muted: #4f4238;
+    --muted-2: #6b5d53;
+    --line-ui: var(--muted);
+  }
+  .host-tabbar {
+    background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none;
+    border-top: 1px solid var(--ink);
+  }
+  .sticky-cta {
+    background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none;
+    mask-image: none; -webkit-mask-image: none;
+    border-top: 1px solid var(--ink);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .host-tabbar { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .sticky-cta {
+    background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none;
+    mask-image: none; -webkit-mask-image: none;
+    border-top: 1px solid var(--line-soft);
+  }
+  .cover__pill { background: #fff; backdrop-filter: none; }
+  .cover__avatar { background: rgba(31, 18, 12, 0.75); backdrop-filter: none; }
+}
+
+/* Forced colors (Windows High Contrast) replaces every colour and drops box-shadow,
+   so state that's shown only by background or a shadow ring needs a system-colour
+   outline or border here. Selection is a thick Highlight BORDER (padding trimmed to
+   keep the size) and focus is the OUTLINE, so a focused selected control still shows
+   its focus ring — an outline for both would make them look the same. */
+@media (forced-colors: active) {
+  .switch { border: 1px solid ButtonText; }
+  .switch[aria-checked='true'] { background: Highlight; }
+  .switch__knob { background: ButtonText; forced-color-adjust: none; }
+  .seg__opt--on { border: 3px solid Highlight; padding: 8px 6px; }
+  .icon-pick__cell[aria-selected='true'] { border: 3px solid Highlight; }
+  .chip input:checked + span { border: 3px solid Highlight; padding: 7px 14px; }
+  .tile input:checked + .tile__face { border: 3px solid Highlight; padding: 8px 4px; }
+  .chip input:focus-visible + span,
+  .tile input:focus-visible + .tile__face,
+  .icon-pick__trigger:focus-visible,
+  .cover-edit__pill:focus-within { outline: 2px solid Highlight; }
+}

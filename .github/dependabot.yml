@@ -1,0 +1,49 @@
+# Weekly version updates for npm packages and the pinned GitHub Actions.
+# cooldown: propose a version only once it has been published for 7 days, so a malicious or
+# broken release is usually withdrawn before it reaches a pull request.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+  # The Expo app. The SDK moves as one: `npx expo install --fix` sets every Expo-managed
+  # version together, so those are ignored here (a lone bump would break the build) and
+  # only the rest gets PRs.
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "expo"
+      - dependency-name: "expo-*"
+      - dependency-name: "@expo/*"
+      - dependency-name: "jest-expo"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-*"
+      - dependency-name: "@types/react"
+    groups:
+      mobile-minor-and-patch:
+        update-types: [minor, patch]
+  # The Supabase CLI the workflows run, pinned by its own lockfile.
+  - package-ecosystem: npm
+    directory: /.github/supabase-cli
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YourParties Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column with a sticky contents rail on wide screens; the product's own warm paper palette and type. */
+:root {
+  --bg: #f2ede7;
+  --paper: #fbf8f4;
+  --ink: #24140d;
+  --muted: #6b5d53;
+  --line: #ddd5c9;
+  --accent: #9c5906;
+  --accent-tint: #fde8bf;
+  --go: #3f6a44;
+  --go-soft: #e6eee3;
+  --pop: #b42a24;
+  --pop-soft: #fbe9e6;
+  --code-bg: #efe8de;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1310; --paper: #231a15; --ink: #f1e8df; --muted: #b8a99c; --line: #3d312a;
+    --accent: #f0b25a; --accent-tint: #3b2a14; --go: #9cc7a0; --go-soft: #1f2d21;
+    --pop: #f09a90; --pop-soft: #3a1d1a; --code-bg: #2c221c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1310; --paper: #231a15; --ink: #f1e8df; --muted: #b8a99c; --line: #3d312a;
+  --accent: #f0b25a; --accent-tint: #3b2a14; --go: #9cc7a0; --go-soft: #1f2d21;
+  --pop: #f09a90; --pop-soft: #3a1d1a; --code-bg: #2c221c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 3rem; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; } nav.toc { display: none; } }
+header.top { max-width: 1120px; margin: 0 auto; padding-block: 3.5rem 2.5rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.02; margin: .4rem 0 1rem; text-wrap: balance; }
+h1 em { font-style: italic; color: var(--accent); }
+.lede { font-size: 1.2rem; max-width: 62ch; color: var(--ink); margin: 0; }
+.meta { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9rem; color: var(--muted); }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); align-self: start; font-size: .9rem; }
+nav.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .15rem; counter-reset: s; }
+nav.toc li { counter-increment: s; }
+nav.toc a { display: block; padding: .3rem .6rem; border-radius: 8px; color: var(--muted); text-decoration: none; }
+nav.toc a::before { content: counter(s) ". "; color: var(--accent); font-variant-numeric: tabular-nums; }
+nav.toc a:hover { background: var(--paper); color: var(--ink); }
+nav.toc a:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { min-width: 0; }
+section { padding-bottom: 2.5rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
+section:last-child { border-bottom: 0; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 2.2rem; line-height: 1.1; margin: 0 0 1rem; text-wrap: balance; }
+h2 .n { color: var(--accent); font-style: italic; margin-right: .35rem; }
+h3 { font-size: 1.12rem; font-weight: 600; margin: 2rem 0 .5rem; }
+h4 { font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 1.4rem 0 .4rem; }
+p, li { max-width: 68ch; }
+a { color: var(--accent); }
+ul, ol { padding-left: 1.25rem; }
+li { margin-bottom: .3rem; }
+code { font-family: var(--font-mono); font-size: .85em; background: var(--code-bg); padding: .08em .35em; border-radius: 5px; overflow-wrap: anywhere; }
+pre { font-family: var(--font-mono); font-size: .84rem; background: var(--code-bg); padding: 1rem 1.1rem; border-radius: 12px; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .6rem .85rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--bg); }
+td:first-child { white-space: nowrap; }
+.callout { background: var(--accent-tint); border-radius: 12px; padding: 1rem 1.2rem; margin: 1.25rem 0; max-width: 72ch; }
+.callout p { margin: .3rem 0; }
+.callout.warn { background: var(--pop-soft); }
+.callout.good { background: var(--go-soft); }
+.callout strong { display: block; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; min-width: 0; }
+.card .card-h { margin: 0 0 .4rem; font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.card p, .card ul { margin: .3rem 0; font-size: .95rem; }
+.lifecycle { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; padding: 0; list-style: none; counter-reset: l; }
+.lifecycle li { counter-increment: l; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: .35rem .9rem .35rem .45rem; font-size: .92rem; margin: 0; }
+.lifecycle li::before { content: counter(l); display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: .75rem; margin-right: .45rem; font-variant-numeric: tabular-nums; }
+pre.mermaid { background: var(--paper); border: 1px solid var(--line); text-align: center; }
+.small { font-size: .88rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="eyebrow">Product and engineering reference · 23 November 2026</div>
+  <h1>YourParties, <em>end to end</em></h1>
+  <p class="lede">One shareable party page that a host and their guests fill in together. This guide covers what the product is and why it exists, every screen on the web and in the app, how the website and the phone apps fit together, and what a developer needs to know to work on it.</p>
+  <div class="meta"><span>Web: Next.js 16 on Vercel</span><span>Apps: Expo SDK 58 (iOS and Android), version 1.0.0</span><span>Data: Supabase Postgres + Storage</span></div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <ol>
+    <li><a href="#what">What it is</a></li>
+    <li><a href="#purpose">Purpose</a></li>
+    <li><a href="#people">Who uses it</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#web-screens">Web screens</a></li>
+    <li><a href="#app-screens">App screens</a></li>
+    <li><a href="#linking">Web and app together</a></li>
+    <li><a href="#mobile-arch">iOS and Android</a></li>
+    <li><a href="#system">System architecture</a></li>
+    <li><a href="#dev">For developers</a></li>
+    <li><a href="#security">Security model</a></li>
+    <li><a href="#data">Data model</a></li>
+    <li><a href="#ops">Testing and deploys</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="what">
+  <h2><span class="n">1</span>What it is</h2>
+  <p>YourParties is a party page that the host and guests build together. A host makes a party in under a minute and gets one link. They drop that link in the group chat. Anyone who opens it can, without an app or an account:</p>
+  <ul>
+    <li>say whether they're coming (and tick any food needs, which only the host sees),</li>
+    <li>claim something from the bring list, including part of an item ("I'll bring 6 of the 24 burgers"),</li>
+    <li>add songs to the playlist,</li>
+    <li>chip in towards costs through a Monzo, PayPal or Revolut link,</li>
+    <li>vote on a date, if the host hasn't fixed one yet,</li>
+    <li>and after the party, see the recap: who came, the playlist and a shared photo wall.</li>
+  </ul>
+  <p>The host gets a private dashboard (on the web, or in the iOS and Android app) to see replies, manage the bring list, post updates, and tidy up. Host accounts are optional; they exist only so a host never loses their private link.</p>
+  <p>The product is UK-first: British English, pounds and UK occasions (BBQ, Birthday, House party, Dinner party, Bring a dish, Games night, Kids' party, Leaving do, Hen or stag, Christmas do, Bonfire night, or Custom). The occasion picks a starter bring list. The canonical address is <code>https://www.yourparties.com</code>.</p>
+</section>
+
+<section id="purpose">
+  <h2><span class="n">2</span>Purpose</h2>
+  <p>The whole build exists to answer one question: <strong>does a guest who lands on someone's party go on to create their own?</strong> That is the guest-to-host conversion rate, and it is the north-star metric.</p>
+  <p>Every guest page is therefore also the product's best advert. This shapes a lot of decisions:</p>
+  <ul>
+    <li><strong>Zero friction for guests.</strong> No app, no login, nothing between tapping the link and replying.</li>
+    <li><strong>Earn the ask.</strong> A guest is invited to host their own only after a good moment: replying, claiming, or seeing the recap.</li>
+    <li><strong>Clean numbers.</strong> The host's own visits, bots and the demo party are excluded from the count of guest views, so the conversion rate isn't inflated. Recording these events is treated as core product code, not optional analytics.</li>
+    <li><strong>Where hosts come from.</strong> Every party created on the website records how its host found us: the link's campaign tag (<code>?utm_source=instagram</code>), or else the website that sent them (<code>google.com</code>), or "direct" when there's neither. Nothing is stored on the visitor's device, so there's no cookie banner. Tag every link you post so each channel gets its own row.</li>
+    <li><strong>Repeat hosting.</strong> "Host this again" copies a party at any time (and an opt-in email suggests it about a year later), and "Your turn next" lets a host pass the party on to a guest.</li>
+  </ul>
+  <div class="callout"><strong>Positioning</strong><p>A group chat or a classic e-invite is the host broadcasting. A YourParties page is shaped by everyone: guests fill the bring list, the playlist and the photo wall.</p></div>
+</section>
+
+<section id="people">
+  <h2><span class="n">3</span>Who uses it</h2>
+  <div class="grid2">
+    <div class="card"><h3 class="card-h">Guests (most visitors)</h3><p>Sent one link, usually in WhatsApp or iMessage, and open it on a phone. Web only, always. They're identified by a cookie the site sets on their first visit, never by an account.</p></div>
+    <div class="card"><h3 class="card-h">Hosts</h3><p>Anyone organising a get-together. They hold a secret host link and can optionally sign in (email link, Google or Apple) so their parties are saved to an account. They can use the web dashboard or the app.</p></div>
+    <div class="card"><h3 class="card-h">Founders (admins)</h3><p>A short list of email addresses can open <code>/admin</code>: the report queue (with takedown), the metrics table, and where new hosts came from.</p></div>
+    <div class="card"><h3 class="card-h">AI assistants</h3><p>An open, rate-capped API and an MCP server let an assistant create a party for its user and read one back. Documented in <code>public/llms.txt</code>.</p></div>
+  </div>
+  <h3>The life of a party</h3>
+  <ol class="lifecycle">
+    <li>Host creates</li><li>Link shared</li><li>Replies, claims, songs</li><li>Reminder email the day before</li><li>The party</li><li>Recap and photo wall</li><li>Pass it on, or host again next year</li>
+  </ol>
+</section>
+
+<section id="features">
+  <h2><span class="n">4</span>Features</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Feature</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>RSVP</td><td>Going, maybe or can't go, with a name and optional email for reminders. Emails are confirmed per party before anything else is sent.</td></tr>
+      <tr><td>Bring list</td><td>Items with quantities; guests claim all or part. Quantities can never be over-claimed, even when two people tap at once.</td></tr>
+      <tr><td>Have we got enough?</td><td>Items can carry a rule like "1 for every 2 guests". When replies change, the host sees a suggested update and can apply it or keep the list as it is.</td></tr>
+      <tr><td>Food needs</td><td>Guests tick needs (vegetarian, nut allergy, halal and so on). Only the host sees them, and can add a matching item to the list with one tap.</td></tr>
+      <tr><td>Find the date</td><td>The host offers two to six dates; guests vote; the host picks one and shares an "It's on!" message.</td></tr>
+      <tr><td>Playlist</td><td>Guests add songs; the host can export to Spotify from the web.</td></tr>
+      <tr><td>Chip in</td><td>A total cost and a payment link; the page suggests a per-person amount, rounded up to the next 10p.</td></tr>
+      <tr><td>Announcements</td><td>Host updates shown on the page, optionally emailed to confirmed guests.</td></tr>
+      <tr><td>Recap and photos</td><td>After the party the page turns into a recap; guests can upload photos to a shared wall.</td></tr>
+      <tr><td>Pass it on</td><td>After the party, the host can invite guests to host the next one. The old page can show where the next party is.</td></tr>
+      <tr><td>Time zones</td><td>Each party keeps its own time zone; guests elsewhere see a note in their own time.</td></tr>
+      <tr><td>Safety</td><td>A public report form on every party, founder takedown, host can remove a guest, and a guest-name word filter.</td></tr>
+      <tr><td>Emails</td><td>Day-before reminders, day-after recaps and the opt-in "host again" email, sent by daily scheduled jobs.</td></tr>
+      <tr><td>Push</td><td>The party owner's phones get a notification when a guest replies, claims, adds a song or photo, or votes.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="web-screens">
+  <h2><span class="n">5</span>Web screens</h2>
+  <p>Every page lives in <code>src/app/</code>. Guest pages and host dashboards are server-rendered and refresh themselves every four seconds while the tab is visible.</p>
+
+  <h3>Public and marketing</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Address</th><th>Screen</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code></td><td>Landing page. The hero card and walkthrough come from a live example party that resets daily and follows the season (barbecue May to September, Christmas do 20 November to 24 December, housewarming otherwise). The only page with visitor counts (Vercel Web Analytics, no cookies), and it passes where the visitor came from on in the link (<code>?ref=</code>), to <code>/create</code> and through the live example.</td></tr>
+      <tr><td><code>/trust</code></td><td>"How we treat your guests": short promises, each backed by code.</td></tr>
+      <tr><td><code>/privacy</code>, <code>/terms</code>, <code>/support</code></td><td>Legal and help pages.</td></tr>
+      <tr><td><code>/offline</code></td><td>Shown by the installed web app when there's no connection.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Creating a party</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Address</th><th>Screen</th></tr></thead>
+    <tbody>
+      <tr><td><code>/create</code></td><td>The create form: occasion, title, when (or "Not sure when? Let guests vote"), where, rough headcount, time zone. Also used to copy a party (<code>?from=</code>) and for "Your turn next" pickups. Sends where the host came from with the form: the landing page's <code>?ref=</code>, or worked out on the spot for someone who arrived here directly.</td></tr>
+      <tr><td><code>/created/[hostToken]</code></td><td>Success screen: the guest link to share and the private host link to keep, with an offer to save it to an account.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Guest</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Address</th><th>Screen</th></tr></thead>
+    <tbody>
+      <tr><td><code>/p/[slug]</code></td><td>The guest page. Two columns on desktop, stacked below 900px. Left: the invitation card (cover, date, place) with the reply buttons or date vote inside it, then forward-the-invite and chip in. Right: host announcements, then tabs for Bring list, Playlist and Who's coming (that last tab only if the host leaves the guest list visible; the headcount always shows). After the party it becomes the recap with the photo wall. Never indexed by search engines.</td></tr>
+      <tr><td><code>/p/[slug]/report</code></td><td>Report a party or a photo to the founders.</td></tr>
+      <tr><td><code>/p/[slug]/calendar.ics</code></td><td>Add-to-calendar file.</td></tr>
+      <tr><td><code>/email/confirm</code>, <code>/unsubscribe</code></td><td>Confirm an email address, or unsubscribe for good. Both act only on a button press.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Behind the scenes (no screen)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Address</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api/app/v1/*</code></td><td>The phone app's API</td></tr>
+      <tr><td><code>/api/v1/parties</code>, <code>/api/mcp</code></td><td>The assistant channel: create a party (REST), or create and read one (MCP)</td></tr>
+      <tr><td><code>/api/cron/emails</code>, <code>/api/cron/demo</code></td><td>The daily jobs, locked with a secret</td></tr>
+      <tr><td><code>/api/email/unsubscribe</code></td><td>One-click unsubscribe from inside an email app</td></tr>
+      <tr><td><code>/api/spotify/callback</code></td><td>The end of "Export to Spotify"</td></tr>
+      <tr><td><code>/api/apple/notifications</code></td><td>Apple telling us someone revoked Sign in with Apple or deleted their Apple account</td></tr>
+      <tr><td><code>/auth/oauth/[provider]/*</code></td><td>Google and Apple sign-in</td></tr>
+      <tr><td><code>/.well-known/*</code></td><td>The files that let host links open the app</td></tr>
+      <tr><td><code>/robots.txt</code>, <code>/sitemap.xml</code></td><td>Tell search engines which pages to read: the six public pages are listed; the APIs, sign-in, email links, admin, account and <code>/created/</code> pages are off limits. Party pages are not blocked, so search engines can read their "don't list me" tag.</td></tr>
+      <tr><td><code>/opengraph-image</code></td><td>The picture shown when a link to the home page (or any page without its own) is shared. Party pages have their own invite picture.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Host</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Address</th><th>Screen</th></tr></thead>
+    <tbody>
+      <tr><td><code>/p/[slug]/host/[hostToken]</code></td><td>Host dashboard opened with the secret link. Tabs: Overview (stats, enough card, find the date, pass it on, host again), Guests (replies, food needs, remove), Bring list (amounts, rules, icons), Settings (details, cover, chip in, privacy switches, Spotify export, delete).</td></tr>
+      <tr><td><code>/p/[slug]/host</code></td><td>The same dashboard for a signed-in owner, so the secret link never appears in the address bar.</td></tr>
+      <tr><td><code>/parties</code></td><td>My parties: every party saved to the account.</td></tr>
+      <tr><td><code>/signin</code>, <code>/auth/verify</code></td><td>Sign in by email link (confirmed with a button press), Google or Apple.</td></tr>
+      <tr><td><code>/account/delete</code>, <code>/account/deleted</code></td><td>Delete the account and all its parties.</td></tr>
+      <tr><td><code>/admin</code></td><td>Founders only: report queue, metrics, and "Where new hosts came from" (new parties over the last 30 days by campaign tag or website, with "from a party", app, assistant and direct as their own rows). Anyone else gets a "not found".</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="app-screens">
+  <h2><span class="n">6</span>App screens</h2>
+  <p>The app is for <strong>hosts only</strong>. Guests always use the website. Screens live in <code>mobile/app/</code> (file-based routing with expo-router).</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Screen</th><th>File</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td>My parties</td><td><code>index.tsx</code></td><td>The account's parties plus any host links held on this phone. Pull to refresh.</td></tr>
+      <tr><td>Create</td><td><code>create.tsx</code></td><td>New party, or "host again" from an earlier one.</td></tr>
+      <tr><td>Share</td><td><code>party/[slug]/created.tsx</code></td><td>After creating: share the guest link.</td></tr>
+      <tr><td>Dashboard</td><td><code>party/[slug]/index.tsx</code></td><td>A segmented control for Overview, Guests, Bring list and Settings, matching the web dashboard. Removals have an Undo.</td></tr>
+      <tr><td>Sign in</td><td><code>signin.tsx</code></td><td>Email link, Google, and Apple (native on iOS).</td></tr>
+      <tr><td>Account</td><td><code>account.tsx</code>, <code>account/delete.tsx</code></td><td>Notifications switch, save the parties held on this phone to the account, email support, privacy and terms, sign out, delete account.</td></tr>
+      <tr><td>Link capture</td><td><code>p/[slug]/host/[token].tsx</code>, <code>created/[token].tsx</code></td><td>Not visible screens: they catch a host link opened on the phone, check it with the server, store it safely and move on to the dashboard.</td></tr>
+      <tr><td>Sign-in returns</td><td><code>auth/app-verify.tsx</code>, <code>auth/app-complete.tsx</code></td><td>Receive the end of an email-link or Google/Apple sign-in.</td></tr>
+      <tr><td>Unknown link</td><td><code>+not-found.tsx</code></td><td>A friendly dead end that never displays the address (it might be a secret host link).</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Spotify export isn't in the app; Settings has "Open on the web" for it.</p>
+</section>
+
+<section id="linking">
+  <h2><span class="n">7</span>How the web and the apps work together</h2>
+  <p>There is one backend: the Next.js website. The apps hold no database access and no secrets. They talk to the website's own API at <code>/api/app/v1/*</code>, and every change a host makes in the app runs exactly the same server code as the web dashboard. (Signing in has a few app-only routes, because a phone can't use the website's cookies.)</p>
+
+  <pre class="mermaid">
+flowchart LR
+  G[Guest's phone browser] -->|guest link /p/slug| W[yourparties.com<br/>Next.js on Vercel]
+  H[Host on desktop browser] -->|host link or session| W
+  A[iOS / Android app] -->|/api/app/v1 with headers| W
+  W --> DB[(Supabase Postgres<br/>+ photo storage)]
+  W --> R[(Upstash Redis<br/>rate limits)]
+  W --> E[Resend email]
+  W --> X[Expo push] --> A
+  </pre>
+
+  <h3>One account, web and app</h3>
+  <p>A host can sign in three ways (email link, Google or Apple) and all three lead to the same account. That account is the same whether they sign in on the website or in the app. A party created on the desktop shows up in the app's My parties and the other way round. The website signs people in with a cookie; the app gets the same kind of session but keeps it in the phone's Keychain (iOS) or Keystore (Android) and sends it as a header.</p>
+
+  <h3>Host links open the app</h3>
+  <p>When the app is installed, tapping a host link (<code>/p/…/host/…</code>) or a <code>/created/…</code> link opens the app instead of the browser. This uses Apple Universal Links and Android App Links, which the website proves it owns through two files: <code>/.well-known/apple-app-site-association</code> and <code>/.well-known/assetlinks.json</code>. Guest links and the signed-in dashboard (<code>/p/…/host</code> with no token) always stay on the web.</p>
+  <p>The app checks each captured link with the server (<code>GET /parties/by-link</code>) and stores it only if it really opens that party. A held link keeps working even without signing in.</p>
+
+  <h3>Signing in from the app</h3>
+  <ul>
+    <li><strong>Email link:</strong> the app asks for a link, the email points to <code>/auth/app-verify</code>, which opens the app. The link only works on the phone that asked for it.</li>
+    <li><strong>Google, and Apple on Android:</strong> the app opens the website's normal sign-in in a system browser sheet. At the end the website sends the phone a short-lived single-use code at <code>/auth/app-complete</code>, which the app swaps for a session.</li>
+    <li><strong>Apple on iOS:</strong> the native Apple sign-in sheet, checked by the server.</li>
+  </ul>
+  <div class="callout"><strong>Why the returns are web addresses</strong><p>Sign-in results come back only through verified https links, never the <code>yourparties://</code> scheme. Any app can claim a custom scheme, so a scheme return could hand a sign-in code to a fake app. One cost: on iPhones older than iOS 17.4 the browser-based buttons are hidden.</p></div>
+
+  <h3>Going the other way</h3>
+  <p>Settings' "Open on the web" opens the web dashboard inside the phone's browser view, for features that only exist on the web (Spotify export). Push notifications go to the party owner's signed-in phones only, through Expo's push service: for a new reply or a changed answer, a claim, a song, a photo, or a guest's first date vote. The host's own clicks and the demo party never send one.</p>
+</section>
+
+<section id="mobile-arch">
+  <h2><span class="n">8</span>iOS and Android architecture</h2>
+  <p>One codebase in <code>mobile/</code> builds both apps. It is an Expo project (SDK 58, React Native 0.88, expo-router) with its own <code>package.json</code> and lockfile, kept out of the web build.</p>
+
+  <div class="grid2">
+    <div class="card"><h3 class="card-h">Shared</h3>
+      <ul>
+        <li>Bundle ID and Play package: <code>com.yourparties.app</code></li>
+        <li>Publisher: CLICKSTART.TECH LIMITED (Apple team <code>JW6K5RXAPB</code>)</li>
+        <li>Built and submitted with EAS; build numbers are EAS's, never set by hand</li>
+        <li>Store version in <code>app.json</code>, kept equal to <code>mobile/package.json</code></li>
+      </ul>
+    </div>
+    <div class="card"><h3 class="card-h">Where they differ</h3>
+      <ul>
+        <li><strong>iOS:</strong> native Apple sign-in; menus use the system action sheet; "Open on the web" uses the in-app Safari view</li>
+        <li><strong>Android:</strong> Apple sign-in goes through the web flow; menus with more than three choices use a custom bottom sheet (Android alerts can't hold more than three buttons), while yes/no questions stay as system alerts; "Open on the web" names the browser so the app doesn't catch its own link</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Inside the app</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Area</th><th>Files</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>Screens</td><td><code>mobile/app/</code></td><td>Routes, as listed in section 6.</td></tr>
+      <tr><td>Dashboard panels</td><td><code>mobile/src/dashboard/</code></td><td>Overview, Guests, BringList, Settings, and the large-text layout rules.</td></tr>
+      <tr><td>API client</td><td><code>api.ts</code>, <code>capability.ts</code></td><td>Sends the held host link and the session together; drops an expired session and retries with the link alone.</td></tr>
+      <tr><td>Session</td><td><code>session.tsx</code>, <code>auth.ts</code>, <code>pkce.ts</code></td><td>Sign-in flows, the device-bound verifier, expiry handling.</td></tr>
+      <tr><td>Secure storage</td><td><code>secure.ts</code></td><td>Session and held host links in Keychain/Keystore; wipes everything on a fresh install.</td></tr>
+      <tr><td>Links</td><td><code>links.ts</code>, <code>LinkCapture.tsx</code></td><td>Recognising and checking host links.</td></tr>
+      <tr><td>Feedback</td><td><code>feedback.tsx</code></td><td>Status and error toasts, Undo for removals, screen-reader announcements.</td></tr>
+      <tr><td>Interaction</td><td><code>tappable.tsx</code>, <code>sheet.tsx</code>, <code>haptics.ts</code></td><td>Press feedback, spring-driven bottom sheets (Reanimated + Gesture Handler), haptics.</td></tr>
+      <tr><td>Push</td><td><code>push.ts</code></td><td>Asks permission only from the Account switch; re-registers the phone after each sign-in.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Code shared with the website</h3>
+  <p>The app may import only nine pure files from <code>src/lib</code>: <code>limits.ts</code>, <code>item-icons.ts</code>, <code>templates.ts</code>, <code>motion.ts</code>, <code>undo-queue.ts</code>, <code>dietary.ts</code>, <code>enough.ts</code>, <code>date-vote-text.ts</code> and <code>time-zones.ts</code>, plus type-only imports of <code>app-api-types.ts</code> and <code>types.ts</code>. A test keeps those files free of runtime imports. Nothing secret may go in <code>EXPO_PUBLIC_*</code>, because it's built into the app.</p>
+
+  <h3>Releases</h3>
+  <ul>
+    <li>The server API only ever grows; old app builds stay in the wild. <code>GET /config</code> returns a minimum app version for the rare case that can't be avoided.</li>
+    <li>Android builds go to the Play internal track as drafts and are promoted by hand.</li>
+    <li>Adding native modules changes the app's native fingerprint and needs a new store build.</li>
+    <li>Store answers and listing copy live in <code>docs/store/</code>.</li>
+  </ul>
+</section>
+
+<section id="system">
+  <h2><span class="n">9</span>System architecture</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Piece</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>Next.js 16 + React 19</td><td>Website and all server code: pages, Server Actions (web writes), route handlers (app API, crons, assistant API)</td></tr>
+      <tr><td>Supabase</td><td>Postgres database and two public storage buckets (covers, photos). Reached only from the server.</td></tr>
+      <tr><td>Upstash Redis</td><td>Rate limits across server instances. Required in production; the build fails without it.</td></tr>
+      <tr><td>Resend</td><td>All email: guest confirmations, reminders, recaps, announcements, host sign-in links.</td></tr>
+      <tr><td>Sentry</td><td>Server-side errors (with all secrets scrubbed) and one cron monitor.</td></tr>
+      <tr><td>Vercel</td><td>Hosting, four daily scheduled jobs, and the landing page's visitor counts (Web Analytics: no cookies, home page only; a test fails if it's added anywhere else).</td></tr>
+      <tr><td>Expo / EAS</td><td>App builds, store submission, push delivery.</td></tr>
+      <tr><td>Cloudflare Turnstile</td><td>A CAPTCHA shown only to someone creating lots of parties quickly.</td></tr>
+      <tr><td>Google Search Console</td><td>Shows which pages Google lists and what people searched for. The domain is verified by a DNS record in Vercel (keep it); the sitemap was submitted on 23 November 2026.</td></tr>
+      <tr><td>sharp</td><td>Re-encodes every uploaded image (strips GPS data) and makes smaller versions.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Daily jobs (Vercel Cron, times in UTC)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Time</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td>04:00</td><td>Reset the live example party (<code>/api/cron/demo</code>)</td></tr>
+      <tr><td>12:00</td><td>Recap emails for parties 12 to 37 hours ago</td></tr>
+      <tr><td>14:00</td><td>"Host again" emails, 335 days after a party</td></tr>
+      <tr><td>17:00</td><td>Reminder emails for parties 15 to 40 hours ahead</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">The jobs don't retry on their own. If one reports unreached parties, run it again the same day.</p>
+</section>
+
+<section id="dev">
+  <h2><span class="n">10</span>For developers</h2>
+  <div class="callout good"><strong>Start here</strong><p><code>CLAUDE.md</code> in the repo root is the deep reference: every rule below is spelled out there with the reasoning. <code>PRODUCT.md</code> covers users and principles; specs and design reviews are in <code>docs/plans/</code>.</p></div>
+
+  <h3>Getting set up</h3>
+  <p>Needs Node 24 (see <code>.nvmrc</code>) and Docker for the local database.</p>
+<pre><code>cp .env.example .env.local
+npx supabase start          # local Postgres, runs every migration
+npx supabase status         # copy the URL and keys into .env.local
+npm install
+npm run dev                 # http://localhost:3000
+
+# If .env.local has a real RESEND_API_KEY, dev really sends email. To print instead:
+RESEND_API_KEY= npm run dev</code></pre>
+  <p>Optional extras stay switched off until their settings are filled in <code>.env.local</code> (each is described in <code>.env.example</code>): Google and Apple sign-in, Spotify export, and the app-link files (<code>APPLE_*</code> / <code>ANDROID_*</code>). The landing page's example party needs <code>NEXT_PUBLIC_DEMO_SLUG</code> and one run of <code>scripts/seed-demo.mjs</code>.</p>
+
+  <h4>Everyday commands</h4>
+<pre><code>npm test                    # unit + integration tests (Vitest)
+npx vitest run -t 'overclaim'
+npm run typecheck
+npm run build && npm run check:secret-leak
+node --env-file=.env.local scripts/seed-party.mjs [slug]   # demo party
+node --env-file=.env.local scripts/inspect.mjs &lt;slug&gt;      # a party's funnel events
+node scripts/send-reminders.mjs [--recap|--host-again]     # run an email batch locally</code></pre>
+
+  <h4>The app</h4>
+<pre><code>cd mobile
+npm install
+eas build --profile development   # once: a dev build (native modules mean Expo Go won't do)
+EXPO_PUBLIC_SITE_URL=http://192.168.x.x:3000 npm start   # your computer's address on the Wi-Fi
+npm run typecheck
+npm test                          # jest-expo</code></pre>
+  <div class="callout warn"><strong>Point the app at your machine</strong><p>Without <code>EXPO_PUBLIC_SITE_URL</code> the app talks to the live site. A phone can't reach <code>localhost</code> or <code>127.0.0.1</code> on your computer, so use its Wi-Fi address.</p></div>
+
+  <h3>Where things live</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Folder</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/app/</code></td><td>Pages (Server Components that load data) and route handlers under <code>api/</code></td></tr>
+      <tr><td><code>src/actions/</code></td><td>Every web write, as Server Actions, grouped by area: claims, rsvp, songs, host, create-party, account, reports, admin…</td></tr>
+      <tr><td><code>src/lib/</code></td><td>Server helpers (party lookup, identity, email, storage, rate limits) and a set of pure modules the browser, the app and tests share</td></tr>
+      <tr><td><code>src/lib/ops/</code></td><td>The host operations. Each is written once and reached by two thin adapters: the web's Server Action and the app's API route</td></tr>
+      <tr><td><code>src/components/</code></td><td>React components; the guest page is wrapped by <code>GuestBoard</code>, the host dashboard is <code>HostAdmin</code></td></tr>
+      <tr><td><code>supabase/migrations/</code></td><td>Schema, database functions and storage, <code>0001</code> to <code>0043</code> (no <code>0036</code>)</td></tr>
+      <tr><td><code>mobile/</code></td><td>The Expo app</td></tr>
+      <tr><td><code>test/unit</code>, <code>test/integration</code></td><td>Pure tests, and tests against the real local database</td></tr>
+      <tr><td><code>scripts/</code></td><td>Seeding, inspection, the email runner, image backfill, app icon generation</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Patterns to follow</h3>
+  <ul>
+    <li><strong>New host write:</strong> add an op in <code>src/lib/ops/host.ts</code>, then one line in the web action (<code>runHostAction</code>) and one app route (<code>hostOpRoute</code>). Never put logic in the action itself.</li>
+    <li><strong>New guest write:</strong> go through <code>resolveGuestWrite</code>, which finds the party from the slug, reads the guest cookie and checks the guest hasn't been removed.</li>
+    <li><strong>Input:</strong> parse with the zod schemas in <code>validation.ts</code>; build text fields with <code>text()</code> / <code>requiredText()</code>.</li>
+    <li><strong>Errors:</strong> report through <code>reportError</code>; return a readable sentence to the user, never a database message.</li>
+    <li><strong>New funnel event:</strong> add it to <code>EventName</code> in <code>events.ts</code> and to the database's allowed list in a new migration.</li>
+    <li><strong>New email:</strong> send through <code>sendGuestEmail</code>, record it in <code>email_sends</code> before sending, finish with <code>settleClaim</code>.</li>
+    <li><strong>Migrations:</strong> only additive. Old code keeps running against the new schema while the new code builds. Renames and drops take two releases.</li>
+    <li><strong>Accessibility:</strong> focus never drops to the top of the page; use <code>aria-disabled</code> rather than <code>disabled</code> on a busy control that might hold focus; every hover style sits inside <code>@media (hover: hover)</code> and every control has a press state. Tests check the CSS.</li>
+    <li><strong>App API:</strong> only grows. Never read a cookie there; a test fails if you do.</li>
+  </ul>
+</section>
+
+<section id="security">
+  <h2><span class="n">11</span>Security model</h2>
+  <div class="callout warn"><strong>The rule that holds everything up</strong><p>The browser never holds a database client that can write. Every read happens in a Server Component and every write in a Server Action or route handler, using a server-only secret key. Importing that module into browser code is a build error.</p></div>
+  <p>Because the secret key bypasses database row security, permission is checked in one place: every action works out the party from the link in the URL and limits every query to that party. It never trusts a party id sent by the browser or app. This blocks one party's guest from touching another party's data. Row security is still switched on with no rules, so a leaked public key can read nothing.</p>
+
+  <h3>The three secrets (no passwords anywhere)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Secret</th><th>Where it lives</th><th>What it unlocks</th></tr></thead>
+    <tbody>
+      <tr><td>Guest slug</td><td>The shareable URL <code>/p/[slug]</code></td><td>Viewing and joining the party. Hard to guess, but not secret.</td></tr>
+      <tr><td>Host token</td><td><code>/p/[slug]/host/[token]</code></td><td>Full control of the party. 256 random bits. Never appears on a guest-facing page, in its HTML or in its preview image.</td></tr>
+      <tr><td>Guest token</td><td>An httpOnly cookie <code>yp_g_&lt;slug&gt;</code></td><td>Owning your own reply, claims, songs and photos.</td></tr>
+    </tbody>
+  </table></div>
+  <p>A signed-in session counts as host access too, but only for parties that account owns. Sign-in links and sessions are stored hashed. Error reports sent to Sentry are scrubbed of links, cookies and tokens.</p>
+
+  <h3>Abuse limits</h3>
+  <p>Every public action is rate-limited per network address (IPv6 grouped by /64). Limits that would send email fail closed in production if Redis is down. Uploads are size-checked, type-sniffed, and re-encoded before storage. Payment links are allowed only for monzo.me, paypal.me and revolut.me.</p>
+</section>
+
+<section id="data">
+  <h2><span class="n">12</span>Data model</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Table</th><th>Holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>parties</code></td><td>The party: title, time, place, time zone, tokens, owner, privacy switches, chip-in total, pass-on state</td></tr>
+      <tr><td><code>items</code>, <code>claims</code></td><td>Bring list and who's bringing what. "Remaining" is always calculated, never stored.</td></tr>
+      <tr><td><code>rsvps</code></td><td>Replies, emails and their confirmation state, food needs (host-only)</td></tr>
+      <tr><td><code>songs</code>, <code>photos</code></td><td>Playlist and photo wall</td></tr>
+      <tr><td><code>announcements</code></td><td>Host updates</td></tr>
+      <tr><td><code>date_options</code>, <code>date_votes</code></td><td>Find the date</td></tr>
+      <tr><td><code>hosts</code>, <code>host_sessions</code>, <code>host_login_tokens</code>, <code>host_identities</code></td><td>Optional accounts and Google/Apple links</td></tr>
+      <tr><td><code>app_handoffs</code>, <code>host_devices</code>, <code>push_tickets</code></td><td>App sign-in codes and push notifications</td></tr>
+      <tr><td><code>events</code></td><td>Funnel history. Append-only and kept even when a party is deleted.</td></tr>
+      <tr><td><code>email_sends</code>, <code>email_suppressions</code></td><td>The log of reminders, recaps, announcements and host-again emails (confirmations and sign-in links aren't logged there); the permanent unsubscribe list</td></tr>
+      <tr><td><code>reports</code>, <code>party_guest_blocks</code></td><td>Safety: reports with a snapshot of the party, and removed guests</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Every child table carries <code>party_id</code> so every query can be limited to one party.</li>
+    <li>Claiming is done by database functions that lock the item row, so two people can't over-claim at the same moment.</li>
+    <li>Money is whole pence from start to finish.</li>
+    <li>Deleting a party removes its stored files first, then the rows.</li>
+  </ul>
+</section>
+
+<section id="ops">
+  <h2><span class="n">13</span>Testing, deploys and monitoring</h2>
+  <h3>Tests</h3>
+  <ul>
+    <li><strong>Unit</strong> (<code>test/unit/</code>): no network or database. Also reads source files to enforce rules, such as CSS contrast and press states, the app API never touching cookies, and shared app modules staying import-free.</li>
+    <li><strong>Integration</strong> (<code>test/integration/</code>): runs against the real local Supabase, no fakes. Skips itself if no keys are set, except in CI, where that's a failure.</li>
+    <li><strong>App</strong>: jest-expo tests in <code>mobile/__tests__/</code>.</li>
+  </ul>
+  <p class="small">Local test data builds up quickly and can make integration tests flaky. Resetting the local database is the fix.</p>
+
+  <h3>Getting code live</h3>
+  <ol>
+    <li>Open a pull request into <code>main</code>. Direct pushes and force-pushes are blocked.</li>
+    <li>CI runs type checks, unit tests, the full suite against a fresh database, a production build and the secret-leak check. Security scans run too.</li>
+    <li>On merge, <code>deploy.yml</code> checks the PR already passed CI with exactly this code (otherwise runs it), applies database migrations to production, then triggers the Vercel deploy. A failed migration leaves the old code live.</li>
+  </ol>
+  <p>App changes are checked separately by <code>mobile.yml</code>, which never blocks a web deploy.</p>
+
+  <h3>Monitoring</h3>
+  <p>Server errors go to Sentry, rate-limited so an outage can't use up the quota. One cron monitor watches the reminder job. A daily health check confirms the home page loads and the cron endpoint refuses strangers.</p>
+</section>
+
+<section id="glossary">
+  <h2><span class="n">14</span>Glossary</h2>
+  <div class="table-wrap"><table>
+    <tbody>
+      <tr><td><strong>Slug</strong></td><td>The short random code in a guest link.</td></tr>
+      <tr><td><strong>Host link / host token</strong></td><td>The private link that gives full control of a party.</td></tr>
+      <tr><td><strong>Conversion</strong></td><td>A guest of one party going on to create their own.</td></tr>
+      <tr><td><strong>Remix / host again</strong></td><td>Creating a new party from an old one's name and bring list.</td></tr>
+      <tr><td><strong>Pass it on / Your turn next</strong></td><td>After a party, the host invites a guest to host the next one.</td></tr>
+      <tr><td><strong>Op</strong></td><td>One host operation, written once and used by both the web and the app.</td></tr>
+      <tr><td><strong>Assistant channel</strong></td><td>The open API and MCP server that AI assistants use to create parties.</td></tr>
+      <tr><td><strong>Source / ref</strong></td><td>Where a new host came from: a campaign tag or the referring website, recorded when they create a party.</td></tr>
+      <tr><td><strong>Demo party</strong></td><td>The live example on the landing page, reset every morning.</td></tr>
+      <tr><td><strong>Universal Links / App Links</strong></td><td>Apple's and Google's ways of opening a web address in an installed app.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" integrity="sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr" crossorigin="anonymous"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral" });</script>
+</body>
+</html>

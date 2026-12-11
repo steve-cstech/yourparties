@@ -1,0 +1,8 @@
+{
+  "name": "yourparties-supabase-cli",
+  "private": true,
+  "description": "The Supabase CLI the workflows run (ci.yml boots the local stack, deploy.yml pushes migrations to production). Installed with npm ci from the lockfile beside this file, so the CLI and every package it depends on are pinned by integrity hash, while the production database password is in the job's environment.",
+  "dependencies": {
+    "supabase": "2.120.0"
+  }
+}

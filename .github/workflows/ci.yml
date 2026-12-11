@@ -1,0 +1,80 @@
+# Tests for every pull request into main. deploy.yml reuses this workflow
+# (workflow_call) only when main's code wasn't already tested on its PR (see there).
+# Uses only GitHub-owned actions, pinned to commit SHAs.
+name: ci
+# These jobs are required checks on main (a repository ruleset matches their names),
+# and a job skipped by `if:` counts as passing, so they must never skip. Hence no
+# "edited" trigger: a title edit would cancel the real run and pass the checks
+# untested. After a PR is retargeted to main (as when the PR it was stacked on is
+# merged), close and reopen it to run CI.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_call:
+permissions:
+  contents: read
+# Under workflow_call, github.workflow is the CALLER's name, so this group can't
+# collide with deploy.yml's own deploy-production group.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  # The Supabase CLI, pinned with its dependencies by .github/supabase-cli/package-lock.json.
+  SUPABASE: .github/supabase-cli/node_modules/.bin/supabase
+jobs:
+  fast:
+    name: Typecheck + unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx vitest run test/unit
+
+  integration:
+    name: Integration tests + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Postgres, PostgREST, Kong and Storage are what the tests use; the rest only
+      # slows the boot. Keep gotrue: without it `status` omits the API keys.
+      # Applies supabase/migrations/* from scratch.
+      - name: Install the Supabase CLI
+        run: npm ci --prefix .github/supabase-cli --ignore-scripts --no-audit --no-fund
+      - name: Start local Supabase
+        run: $SUPABASE start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      # JSON, not `status -o env`, whose values are quoted. These are the fixed
+      # local-development keys, not secrets, so nothing is masked.
+      - name: Export Supabase env
+        run: |
+          s=$("$SUPABASE" status -o json)
+          # -e: a missing key exits non-zero instead of exporting the string "null".
+          url=$(jq -er .API_URL <<<"$s")
+          secret=$(jq -er .SECRET_KEY <<<"$s")
+          publishable=$(jq -er .PUBLISHABLE_KEY <<<"$s")
+          {
+            echo "SUPABASE_URL=$url"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$url"
+            echo "SUPABASE_SECRET_KEY=$secret"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$publishable"
+            echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
+            # Any slug works: the demo-attribution test only needs one configured.
+            echo "NEXT_PUBLIC_DEMO_SLUG=ci-demo-party"
+          } >> "$GITHUB_ENV"
+      # Full suite. test/integration/_env-required.test.ts fails (rather than every
+      # integration suite silently skipping) if the export above ever breaks.
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:secret-leak

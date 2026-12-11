@@ -1,0 +1,40 @@
+# Daily production health check. Never sends mail: the cron route is hit WITHOUT
+# credentials and must answer 401 (deployed, and CRON_SECRET is set — a 503 means
+# the secret is missing in production, so no reminders or recaps are going out).
+#
+# A failure emails whoever last edited the `cron:` line below (or last re-enabled
+# this workflow), not the repository owner. If the repo is ever made public, GitHub
+# disables schedules after 60 days without activity; running it via
+# workflow_dispatch re-arms it.
+name: health
+on:
+  schedule:
+    - cron: '30 7 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    name: Production endpoints
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check endpoints
+        env:
+          SITE: https://www.yourparties.com  # canonical host; the bare domain 308s here
+        # Not curl -f: the expected 401 would make it exit non-zero.
+        run: |
+          failed=0
+          check() {
+            got=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE$1" || echo 000)
+            if [ "$got" = "$2" ]; then
+              echo "ok   $1 → $got"
+            else
+              echo "::error::$1 answered $got, expected $2"
+              failed=1
+            fi
+          }
+          check / 200
+          check '/api/cron/emails?kind=reminder' 401
+          check /api/cron/demo 401
+          check /manifest.webmanifest 200
+          exit $failed

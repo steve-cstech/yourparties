@@ -1,0 +1,13 @@
+# gitleaks' default rules, plus allowlists for known false positives only.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "social-auth tests generate their keys at runtime (generateKeyPairSync); the match is the '-----BEGIN PRIVATE KEY-----' assertion literal"
+targetRules = ["private-key"]
+paths = ['''^test/unit/social-auth\.test\.ts$''']
+
+[[allowlists]]
+description = "Firebase's Android client config. Its API key is a public identifier shipped inside every Android build (Expo's FCM docs say to commit the file); the private service-account key lives only in EAS. Both rules match the same `current_key` value. Approved by Steve 2026-11-21."
+targetRules = ["gcp-api-key", "generic-api-key"]
+paths = ['''^mobile/google-services\.json$''']
